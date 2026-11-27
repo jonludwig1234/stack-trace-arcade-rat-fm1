@@ -1731,12 +1731,12 @@
   <!-- Shelf 4: Demo Jukebox -->
   <div class="context-shelf" id="shelfDemo">
     <div class="shelf-header">
-      <span>🎵 MULTI-ENGINE FULL DEMO SONGS JUKEBOX · 15-TRACK VU METERS</span>
+      <span>JUKEBOX</span>
       <span class="tag" id="shelfJukeStatus">STOPPED</span>
     </div>
 
     <!-- Official Chiptunes Album Feature Card -->
-    <div class="album-hero-card" style="display:flex; align-items:center; gap:14px; background:linear-gradient(135deg, rgba(29,18,38,0.92) 0%, rgba(14,20,26,0.95) 100%); border:1px solid rgba(155,89,182,0.35); border-radius:6px; padding:8px 12px; margin-bottom:10px;">
+    <div class="album-hero-card" style="display:flex; align-items:center; gap:14px; background:var(--surface-2); border:1px solid var(--border-subtle); border-radius:8px; padding:10px 12px; margin-bottom:4px;">
       <img src="images/stack_trace_chiptunes_album.jpg" onerror="this.src='data:image/jpeg;base64,__STACK_TRACE_ALBUM_B64__'" style="width:54px; height:54px; border-radius:4px; object-fit:cover; border:1px solid rgba(0,255,102,0.4); cursor:pointer;" onclick="triggerAlbumSplashScreen()" alt="Chiptunes Album Cover" title="Click to view full CRT splash screen!">
       <div style="flex:1;">
         <div style="font-size:0.62rem; color:#aae4c8; font-weight:800; font-family:var(--font-mono); letter-spacing:1.5px;">OFFICIAL ALBUM RELEASE · STACK TRACE_</div>
@@ -1744,8 +1744,8 @@
         <div style="font-size:0.62rem; color:#8fa59b; font-family:var(--font-mono); margin-top:2px;">4 Multi-Voice Retro Symphonies · 15 Hardware Chiptune Channels · Z80/POKEY/AY-3-8910</div>
       </div>
       <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-        <a href="https://distrokid.com/hyperfollow/stacktrace1/chiptunes-you-didnt-know-you-needed-to-hear" target="_blank" rel="noopener noreferrer" id="btnDistroKidAlbum" class="synth-opt-btn" style="background:#f5cd79; border-color:#f5cd79; color:#150d1a; font-weight:900; text-decoration:none; display:inline-flex; align-items:center; gap:5px;" onclick="this.blur()" title="Stream / Follow 'Chiptunes You Didn't Know You Needed to Hear' on DistroKid HyperFollow">🎧 Play Now!</a>
-        <button class="synth-opt-btn" style="background:#4b2354; border-color:#9b59b6; color:#fff;" onclick="triggerAlbumSplashScreen()">💿 VIEW ALBUM SPLASH</button>
+        <a href="https://distrokid.com/hyperfollow/stacktrace1/chiptunes-you-didnt-know-you-needed-to-hear" target="_blank" rel="noopener noreferrer" id="btnDistroKidAlbum" class="synth-opt-btn btn-primary" style="text-decoration:none; display:inline-flex; align-items:center; gap:5px;" onclick="this.blur()" title="Stream / Follow 'Chiptunes You Didn't Know You Needed to Hear' on DistroKid HyperFollow">Play Now! ↗</a>
+        <button class="synth-opt-btn" onclick="triggerAlbumSplashScreen()">Album Splash</button>
       </div>
     </div>
     <div class="synth-section">
@@ -1757,12 +1757,17 @@
       </div>
       <div class="synth-row">
         <span class="synth-label">PLAYBACK:</span>
-        <div class="synth-btn-group">
-          <button class="synth-opt-btn" id="btnShelfPlay" onclick="playDemoSong()">▶ PLAY</button>
-          <button class="synth-opt-btn" id="btnShelfPause" onclick="pauseDemoSong()">⏸ PAUSE</button>
-          <button class="synth-opt-btn" id="btnShelfStop" onclick="stopDemoSong()">⏹ STOP</button>
-          <button class="synth-opt-btn" onclick="stepSong(-1)">⏮ PREV</button>
-          <button class="synth-opt-btn" onclick="stepSong(1)">⏭ NEXT</button>
+        <div class="synth-btn-group" style="flex:1; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <button class="synth-opt-btn" id="btnShelfPlay" onclick="playDemoSong()">Play</button>
+          <button class="synth-opt-btn" id="btnShelfPause" onclick="pauseDemoSong()">Pause</button>
+          <button class="synth-opt-btn" id="btnShelfStop" onclick="stopDemoSong()">Stop</button>
+          <button class="synth-opt-btn" onclick="stepSong(-1)">Prev</button>
+          <button class="synth-opt-btn" onclick="stepSong(1)">Next</button>
+          <div style="margin-left:auto; display:flex; gap:12px; align-items:center;">
+            <span class="juke-status" id="jukeStep">STEP: <b>01/64</b></span>
+            <span class="juke-status" id="jukeBpm">BPM: <b>128</b></span>
+            <span class="juke-status" id="jukeTracks">TRACKS: <b>3</b></span>
+          </div>
         </div>
       </div>
     </div>
@@ -2137,9 +2142,6 @@
     <div class="jukebox-controls">
       <button class="juke-btn" id="btnJukePlay">▶ PLAY SONG</button>
       <button class="juke-btn" id="btnJukeStop">⏹ STOP</button>
-      <span class="juke-status" id="jukeStep">STEP: <b>01/64</b></span>
-      <span class="juke-status" id="jukeBpm">BPM: <b>128</b></span>
-      <span class="juke-status" id="jukeTracks">TRACKS: <b>3</b></span>
     </div>
   </div>
 </div>
@@ -11231,7 +11233,7 @@ function setMode(mode) {
   if (targetShelf) targetShelf.classList.add('active');
 
   const jukePanel = document.getElementById('jukeboxPanel');
-  if (jukePanel) jukePanel.style.display = (mode === 'demo') ? 'flex' : 'none';
+  if (jukePanel) jukePanel.style.display = 'none';
 
   const tourBtn = document.getElementById('btnGameTour');
   if (tourBtn) tourBtn.classList.toggle('active', mode === 'tour');
