@@ -8,33 +8,57 @@
 <style>
   :root {
     color-scheme: dark;
+    /* 4px / 8px Spatial Grid */
+    --sp-1: 4px;
+    --sp-2: 8px;
+    --sp-3: 12px;
+    --sp-4: 16px;
+    --sp-6: 24px;
+    /* Neutral Surface Hierarchy */
+    --surface-0: #0b0f14;
+    --surface-1: #11161c;
+    --surface-2: #171e26;
+    --surface-3: #1f2933;
+    --border-subtle: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.16);
+    /* 3-Tier Typography */
+    --fs-heading: 1.125rem;
+    --fs-body: 0.78rem;
+    --fs-meta: 0.65rem;
+    --text-primary: #edf3f5;
+    --text-secondary: #a8b7bc;
+    --text-muted: #7b8c91;
+    --ease-ui: 180ms ease;
+    /* Semantic Accents */
     --accent: #aae4c8;
-    --accent-glow: rgba(170, 228, 200, 0.45);
+    --accent-glow: rgba(170, 228, 200, 0.35);
     --amber-core: #f5a623;
-    --amber-glow: rgba(245, 166, 35, 0.45);
+    --amber-glow: rgba(245, 166, 35, 0.35);
     --green-neon: #00ff66;
-    --green-glow: rgba(0, 255, 102, 0.4);
+    --green-glow: rgba(0, 255, 102, 0.3);
     --cyan-oled: #00e5ff;
-    --cyan-glow: rgba(0, 229, 255, 0.35);
+    --cyan-glow: rgba(0, 229, 255, 0.28);
     --red-alert: #ff4757;
     --purple-synth: #a55eea;
-    --muted: #859293;
-    --bg-page: #0b0f14;
+    --muted: var(--text-muted);
+    --bg-page: var(--surface-0);
     --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
     --font-mono: Consolas, "Liberation Mono", Menlo, Courier, monospace;
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
   body {
-    background: radial-gradient(ellipse at 50% 10%, #141c24 0%, var(--bg-page) 70%);
-    color: #e2e7e9;
+    background: var(--surface-0);
+    color: var(--text-primary);
     font-family: var(--font-ui);
+    font-size: var(--fs-body);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: flex-start;
     min-height: 100vh;
-    padding: 18px 14px 40px 14px;
+    padding: var(--sp-4) var(--sp-4) var(--sp-6);
+    overflow-x: hidden;
   }
 
   /* Streamlined Studio Header */
@@ -44,12 +68,12 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 8px;
-    padding: 0 4px;
+    margin-bottom: var(--sp-3);
+    padding: 0 var(--sp-1);
     flex-wrap: wrap;
-    gap: 8px;
+    gap: var(--sp-2);
   }
-  .branding-wrap { display: flex; align-items: center; gap: 10px; }
+  .branding-wrap { display: flex; align-items: center; gap: var(--sp-3); }
   .header-avatar {
     width: 36px;
     height: 36px;
@@ -61,97 +85,117 @@
     background: transparent;
     display: block;
     flex-shrink: 0;
-    transition: transform 0.2s ease;
+    transition: transform var(--ease-ui);
   }
-  .header-avatar:hover { transform: scale(1.08); }
+  .header-avatar:hover { transform: scale(1.06); }
 
-  .brand-sub { font-size: 0.58rem; font-weight: 800; color: var(--accent); letter-spacing: 1.5px; text-transform: uppercase; font-family: var(--font-mono); }
+  .brand-sub { font-size: var(--fs-meta); font-weight: 800; color: var(--accent); letter-spacing: 1.5px; text-transform: uppercase; font-family: var(--font-mono); }
   h1 {
-    font-size: 1.15rem;
+    font-size: var(--fs-heading);
     font-weight: 900;
-    color: #edf5f0;
-    letter-spacing: 1.2px;
+    color: var(--text-primary);
+    letter-spacing: 1px;
     text-transform: uppercase;
-    margin: 1px 0;
+    margin: 2px 0;
     display: flex;
     align-items: center;
-    gap: 7px;
+    gap: var(--sp-2);
   }
   .version-tag {
-    font-size: 0.58rem;
-    color: #172e24;
+    font-size: var(--fs-meta);
+    color: var(--surface-0);
     background: var(--accent);
-    padding: 1px 5px;
-    border-radius: 3px;
+    padding: 2px 6px;
+    border-radius: 4px;
     font-weight: 800;
-    letter-spacing: 0.8px;
-    box-shadow: 0 0 6px var(--accent-glow);
+    letter-spacing: 0.6px;
+    font-variant-numeric: tabular-nums;
   }
-  .subtitle { font-size: 0.62rem; color: #8fa59b; font-family: var(--font-mono); }
+  .subtitle { font-size: var(--fs-meta); color: var(--text-muted); font-family: var(--font-mono); }
 
-  .header-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-  .splash-trigger-btn {
-    background: #182823;
-    border: 1px solid #37574b;
-    color: #c6eddb;
-    padding: 5px 10px;
-    min-height: 26px;
-    font-size: 0.62rem;
-    font-weight: 800;
-    border-radius: 5px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    transition: all 0.15s ease;
-  }
-  .splash-trigger-btn:hover { background: var(--accent); color: #172e24; border-color: var(--accent); box-shadow: 0 0 10px var(--accent-glow); }
-
-  .config-btn {
-    background: #1c2326;
-    border: 1px solid #364448;
-    color: #e2ece6;
-    padding: 5px 10px;
-    min-height: 26px;
-    border-radius: 5px;
-    font-size: 0.62rem;
-    font-weight: 800;
+  .header-actions { display: flex; gap: var(--sp-2); align-items: center; flex-wrap: wrap; }
+  .splash-trigger-btn, .config-btn {
+    background: transparent;
+    border: 1px solid var(--border-strong);
+    color: var(--text-secondary);
+    padding: 6px var(--sp-3);
+    min-height: 32px;
+    font-size: var(--fs-meta);
+    font-weight: 700;
+    border-radius: 6px;
     text-decoration: none;
-    display: flex;
+    cursor: pointer;
+    display: inline-flex;
     align-items: center;
-    gap: 5px;
-    transition: all 0.15s ease;
+    gap: var(--sp-1);
+    white-space: nowrap;
+    transition: background var(--ease-ui), border-color var(--ease-ui), color var(--ease-ui);
   }
-  .config-btn:hover { background: #2f3c40; border-color: #556c73; color: #fff; }
+  .splash-trigger-btn:hover, .config-btn:hover {
+    background: var(--surface-2);
+    border-color: var(--text-secondary);
+    color: var(--text-primary);
+  }
+  .btn-primary {
+    background: #f5cd79 !important;
+    border: 1px solid #f5cd79 !important;
+    color: #12161c !important;
+    font-weight: 800 !important;
+  }
+  .btn-primary:hover {
+    background: #ffe09e !important;
+    border-color: #ffe09e !important;
+    color: #0b0f14 !important;
+  }
 
-  /* =========================================================================
-     TWO-TIER CREATIVE WORKSPACE: STUDIO TABS & CONTEXT SHELVES
-     Provides direct 1-click access to Arcade Vault, Synth Studio, Tracker, etc.
-     ========================================================================= */
+  /* Header Overflow Menu */
+  .header-overflow { position: relative; }
+  .header-overflow > summary { list-style: none; }
+  .header-overflow > summary::-webkit-details-marker { display: none; }
+  .header-overflow-menu {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 6px);
+    min-width: 220px;
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    padding: var(--sp-2);
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-1);
+    z-index: 200;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  }
+  .header-overflow-menu > * { width: 100%; justify-content: flex-start; }
+
+  /* Two-Tier Studio Workspace */
   .studio-nav-bar {
     width: 100%;
     max-width: 960px;
     display: flex;
     flex-wrap: wrap;
-    gap: 4px;
-    background: #111619;
-    padding: 3px;
-    border-radius: 8px;
-    border: 1px solid #233034;
-    margin-bottom: 6px;
+    gap: var(--sp-1);
+    background: var(--surface-1);
+    padding: var(--sp-1);
+    border-radius: 10px;
+    border: 1px solid var(--border-subtle);
+    margin-bottom: var(--sp-2);
   }
   .studio-tab {
     flex: 1;
     min-width: 100px;
+    min-height: 36px;
     background: transparent;
     border: 1px solid transparent;
-    color: #8fa59f;
-    padding: 5px 8px;
-    border-radius: 5px;
-    font-size: 0.64rem;
-    font-weight: 800;
+    color: var(--text-muted);
+    padding: var(--sp-2) 10px;
+    border-radius: 6px;
+    font-size: var(--fs-meta);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
     cursor: pointer;
-    transition: all 0.12s ease;
+    transition: background var(--ease-ui), border-color var(--ease-ui), color var(--ease-ui);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -160,32 +204,32 @@
     letter-spacing: 0.2px;
   }
   .studio-tab:hover {
-    color: #fff;
-    background: rgba(255, 255, 255, 0.04);
-    border-color: #314347;
+    color: var(--text-primary);
+    background: var(--surface-2);
+    border-color: var(--border-subtle);
   }
   .studio-tab.active {
-    background: #192d26;
-    color: var(--accent);
-    border: 1px solid #375b4f;
-    box-shadow: 0 0 8px rgba(170, 228, 200, 0.2);
+    background: var(--surface-3);
+    color: var(--text-primary);
+    border-color: var(--border-strong);
   }
 
   /* Context Shelves */
   .shelf-wrap {
     width: 100%;
     max-width: 960px;
-    margin-bottom: 6px;
+    margin-bottom: var(--sp-2);
   }
   .context-shelf {
     display: none;
-    background: #12181b;
-    border-radius: 8px;
-    border: 1px solid #243236;
-    padding: 8px 12px;
-    box-shadow: 0 3px 10px rgba(0,0,0,0.4);
+    background: var(--surface-1);
+    border-radius: 10px;
+    border: 1px solid var(--border-subtle);
+    padding: var(--sp-3);
+    box-shadow: none;
     flex-direction: column;
-    gap: 6px;
+    gap: var(--sp-2);
+    transition: opacity var(--ease-ui);
   }
   .context-shelf.active {
     display: flex;
@@ -194,25 +238,27 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: 0.70rem;
+    font-size: var(--fs-meta);
     font-weight: 800;
-    color: var(--accent);
-    letter-spacing: 0.5px;
-    border-bottom: 1px solid #233135;
-    padding-bottom: 6px;
+    color: var(--text-primary);
+    letter-spacing: 0.6px;
+    padding-bottom: var(--sp-2);
+    border-bottom: 1px solid var(--border-subtle);
+    font-variant-numeric: tabular-nums;
   }
   .shelf-header span.tag {
-    font-size: 0.60rem;
-    color: #8fa5a0;
+    font-size: var(--fs-meta);
+    color: var(--text-muted);
     font-weight: 600;
     font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
   }
 
   /* Arcade Vault Shelf (8 Playable Games Gallery) */
   .arcade-gallery-grid {
     display: grid;
     grid-template-columns: repeat(8, 1fr);
-    gap: 6px;
+    gap: var(--sp-2);
     width: 100%;
   }
   @media (max-width: 900px) {
@@ -222,44 +268,44 @@
     .arcade-gallery-grid { grid-template-columns: repeat(2, 1fr); }
   }
   .arcade-card {
-    background: #192327;
-    border: 1px solid #33454a;
+    background: var(--surface-2);
+    border: 1px solid var(--border-subtle);
     border-radius: 8px;
-    padding: 7px 5px;
+    padding: var(--sp-2) var(--sp-1);
     display: flex;
     flex-direction: column;
     align-items: center;
     text-align: center;
     cursor: pointer;
-    transition: all 0.15s ease;
-    gap: 2px;
+    transition: background var(--ease-ui), border-color var(--ease-ui), transform var(--ease-ui);
+    gap: var(--sp-1);
   }
   .arcade-card:hover {
-    border-color: var(--accent);
-    transform: translateY(-2px);
-    background: #212f34;
+    border-color: var(--border-strong);
+    transform: translateY(-1px);
+    background: var(--surface-3);
   }
   .arcade-card.active {
-    background: linear-gradient(135deg, #1b382d 0%, #162a24 100%);
+    background: rgba(170, 228, 200, 0.10);
     border-color: var(--accent);
-    box-shadow: 0 0 12px var(--accent-glow);
+    box-shadow: none;
   }
   .arcade-card .card-emoji { font-size: 1.15rem; line-height: 1.2; }
-  .arcade-card .card-name { font-size: 0.66rem; font-weight: 900; color: #e2ece8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-  .arcade-card .card-meta { font-size: 0.53rem; color: #7f9994; font-family: var(--font-mono); }
+  .arcade-card .card-name { font-size: var(--fs-meta); font-weight: 800; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .arcade-card .card-meta { font-size: 0.56rem; color: var(--text-muted); font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
   .arcade-card .card-badge {
-    font-size: 0.48rem;
-    padding: 1px 4px;
-    border-radius: 3px;
-    background: #253639;
-    color: #a4bab5;
-    font-weight: 800;
+    font-size: 0.50rem;
+    padding: 2px 5px;
+    border-radius: 4px;
+    background: var(--surface-3);
+    color: var(--text-secondary);
+    font-weight: 700;
     text-transform: uppercase;
     margin-top: 2px;
   }
   .arcade-card.active .card-badge {
     background: var(--accent);
-    color: #172e24;
+    color: var(--surface-0);
   }
 
   /* Vintage Speech ROM Shelf (8 Emulated Speech Chips) */
@@ -928,51 +974,52 @@
     width: 100%;
     max-width: 960px;
     display: grid;
-    grid-template-columns: 130px 1fr;
-    gap: 14px;
-    margin-top: 10px;
+    grid-template-columns: 1fr;
+    gap: var(--sp-3);
+    margin-top: var(--sp-2);
     align-items: stretch;
+  }
+  @media (min-width: 901px) {
+    .companion-deck .dpad-container { display: none; }
   }
 
   /* Tactile D-Pad Controller */
   .dpad-container {
     display: grid;
-    grid-template-columns: repeat(3, 36px);
-    grid-template-rows: repeat(3, 36px);
-    gap: 3px;
-    background: #151d20;
-    padding: 4px;
+    grid-template-columns: repeat(3, 44px);
+    grid-template-rows: repeat(3, 44px);
+    gap: var(--sp-1);
+    background: var(--surface-2);
+    padding: var(--sp-1);
     border-radius: 12px;
-    border: 1px solid #334346;
-    box-shadow: inset 0 2px 6px rgba(0,0,0,0.6);
+    border: 1px solid var(--border-subtle);
     justify-content: center;
     align-content: center;
+    justify-self: center;
   }
   .dpad-btn {
-    background: radial-gradient(circle at 35% 35%, #3c4b4d 0%, #202b2e 80%);
-    border: 1px solid #4a5c60;
-    border-radius: 7px;
-    color: #ccdcd7;
+    background: var(--surface-3);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    color: var(--text-primary);
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 0.90rem;
     font-weight: 900;
     cursor: pointer;
-    box-shadow: 0 3px 6px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.12);
-    transition: all 0.05s ease;
+    transition: background var(--ease-ui), transform var(--ease-ui);
   }
-  .dpad-btn:hover { background: #4d6163; color: #fff; }
+  .dpad-btn:hover { background: #2c3a47; color: #fff; }
   .dpad-btn:active, .dpad-btn.active {
     background: var(--accent);
-    color: #172e24;
-    box-shadow: 0 0 12px var(--accent-glow);
-    transform: scale(0.94);
+    color: var(--surface-0);
+    transform: scale(0.95);
   }
   .dpad-center {
-    background: #182325;
-    border: 1px solid #2d3d40;
-    border-radius: 5px;
+    background: var(--surface-1);
+    border: 1px solid var(--border-subtle);
+    border-radius: 6px;
     position: relative;
   }
   .dpad-center::after {
@@ -982,35 +1029,36 @@
     transform: translate(-50%, -50%);
     width: 6px; height: 6px;
     border-radius: 50%;
-    background: #3a4c50;
+    background: var(--text-muted);
   }
 
-  /* High-Contrast OLED Telemetry Banner */
+  /* Clean Telemetry Banner */
   .status-banner {
-    background: #12191b;
-    padding: 10px 14px;
+    background: var(--surface-1);
+    padding: var(--sp-3) var(--sp-4);
     border-radius: 10px;
-    border: 1px solid #2d3d40;
-    font-size: 0.68rem;
+    border: 1px solid var(--border-subtle);
+    font-size: var(--fs-meta);
     display: flex;
     flex-direction: column;
     justify-content: space-around;
-    gap: 4px;
-    color: #92a8a4;
-    box-shadow: inset 0 2px 6px rgba(0,0,0,0.7);
+    gap: var(--sp-2);
+    color: var(--text-secondary);
+    box-shadow: none;
     font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
   }
   .telemetry-row { display: flex; justify-content: space-between; align-items: center; }
   .status-banner b { color: var(--accent); }
-  .status-tag { color: #00ff66; font-weight: 800; }
+  .status-tag { color: var(--green-neon); font-weight: 800; }
   .crt-toggle {
-    font-size: 0.62rem;
-    color: #728985;
+    font-size: var(--fs-meta);
+    color: var(--text-muted);
     cursor: pointer;
     display: flex;
     justify-content: space-between;
-    border-top: 1px solid rgba(255,255,255,0.06);
-    padding-top: 4px;
+    border-top: 1px solid var(--border-subtle);
+    padding-top: var(--sp-1);
     margin-top: 2px;
   }
   .crt-toggle span:hover { color: var(--accent); }
@@ -1138,101 +1186,92 @@
     flex-wrap: wrap;
     justify-content: center;
     align-items: center;
-    background: #11161b;
-    border: 1px solid #222c36;
-    border-radius: 8px;
-    padding: 6px 8px;
-    gap: 6px;
-    margin-bottom: 10px;
+    background: var(--surface-1);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: var(--sp-2);
+    gap: var(--sp-2);
+    margin: var(--sp-3) 0;
   }
   .ctrl-btn {
     flex: 1 1 auto;
     min-width: 72px;
-    min-height: 28px;
-    background: #182028;
-    color: #cde7da;
-    border: 1px solid #2c3a44;
+    min-height: 36px;
+    background: var(--surface-2);
+    color: var(--text-primary);
+    border: 1px solid var(--border-subtle);
     border-radius: 6px;
     font-family: var(--font-mono);
-    font-size: 0.64rem;
-    font-weight: 800;
-    padding: 4px 8px;
+    font-size: var(--fs-meta);
+    font-weight: 700;
+    padding: var(--sp-2) var(--sp-3);
     cursor: pointer;
     text-align: center;
     white-space: nowrap;
-    transition: all 0.08s ease-in-out;
+    transition: background var(--ease-ui), border-color var(--ease-ui), color var(--ease-ui), transform var(--ease-ui);
     user-select: none;
   }
   .ctrl-btn:hover {
-    background: #25333c;
-    border-color: var(--cyan-oled);
+    background: var(--surface-3);
+    border-color: var(--border-strong);
     color: #fff;
   }
   .ctrl-btn:active, .ctrl-btn.pressed {
     background: var(--accent) !important;
-    color: #0b1c14 !important;
-    box-shadow: 0 0 10px var(--accent-glow) !important;
+    color: var(--surface-0) !important;
     transform: translateY(1px);
   }
+  /* Single High-Contrast Primary CTA in Controller Deck */
   .ctrl-btn.ctrl-action {
-    background: #3e1b22;
-    color: #ff6b81;
-    border-color: #632631;
+    background: var(--accent);
+    color: #0c1c15;
+    border-color: var(--accent);
+    font-weight: 900;
+  }
+  .ctrl-btn.ctrl-action:hover {
+    background: #c7f0dc;
+    border-color: #c7f0dc;
+    color: #09150f;
   }
   .ctrl-btn.ctrl-action:active, .ctrl-btn.ctrl-action.pressed {
     background: #ff4757 !important;
+    border-color: #ff4757 !important;
     color: #fff !important;
-    box-shadow: 0 0 12px rgba(255, 71, 87, 0.7) !important;
   }
-  .ctrl-btn.ctrl-coin {
-    background: #3a2e16;
-    color: #feca57;
-    border-color: #5c471e;
-  }
-  .ctrl-btn.ctrl-start {
-    background: #153423;
-    color: #2ed573;
-    border-color: #1f5537;
-  }
-  .ctrl-btn.ctrl-zoom {
-    background: #102a36;
-    color: #00e5ff;
-    border-color: #1b4b60;
-  }
-  .ctrl-btn.ctrl-god {
-    background: #2b1f0c;
-    color: #ff9f1a;
-    border-color: #5c3c0a;
+  /* Secondary Ghost Controls */
+  .ctrl-btn.ctrl-coin,
+  .ctrl-btn.ctrl-start,
+  .ctrl-btn.ctrl-zoom,
+  .ctrl-btn.ctrl-god,
+  .ctrl-btn.ctrl-skip {
+    background: transparent;
+    border: 1px solid var(--border-strong);
+    color: var(--text-secondary);
   }
   .ctrl-btn.ctrl-god.active, .ctrl-btn.ctrl-god:active, .ctrl-btn.ctrl-god.pressed {
     background: #ff9f1a !important;
+    border-color: #ff9f1a !important;
     color: #0b1c14 !important;
-    box-shadow: 0 0 12px rgba(255, 159, 26, 0.8) !important;
-  }
-  .ctrl-btn.ctrl-skip {
-    background: #1a1a36;
-    color: #a55eea;
-    border-color: #3b2a60;
   }
   .ctrl-btn.ctrl-skip:active, .ctrl-btn.ctrl-skip.pressed {
     background: #a55eea !important;
+    border-color: #a55eea !important;
     color: #fff !important;
-    box-shadow: 0 0 12px rgba(165, 94, 234, 0.8) !important;
   }
 
   /* Streamlined Arcade Mission HUD Bar */
   .arcade-mission-card {
-    margin-top: 5px;
-    background: rgba(14, 20, 26, 0.85);
-    border: 1px solid rgba(0, 229, 255, 0.2);
+    margin-top: var(--sp-2);
+    background: var(--surface-2);
+    border: none;
     border-radius: 6px;
-    padding: 5px 10px;
+    padding: var(--sp-2) var(--sp-3);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: var(--sp-2);
     flex-wrap: wrap;
-    font-size: 0.65rem;
+    font-size: var(--fs-meta);
   }
   .mission-header {
     display: flex;
@@ -1380,6 +1419,48 @@
   .sfx-pad-game { font: 600 0.48rem var(--font-mono); color: #7f938d; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 95%; }
   .sfx-pad-chip { font: 700 0.44rem var(--font-mono); color: #aae4c8; background: rgba(170, 228, 200, 0.1); padding: 1px 3px; border-radius: 2px; margin-top: 1px; }
 
+  /* Collapsible Accordion & Tabular Numerals */
+  .clean-accordion { margin-top: var(--sp-2); }
+  .clean-accordion > summary {
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--sp-2) var(--sp-3);
+    background: var(--surface-2);
+    border-radius: 6px;
+    font-size: var(--fs-meta);
+    font-weight: 700;
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    transition: background var(--ease-ui), color var(--ease-ui);
+  }
+  .clean-accordion > summary::-webkit-details-marker { display: none; }
+  .clean-accordion > summary:hover { background: var(--surface-3); color: var(--text-primary); }
+  .screen-caption,
+  .arcade-leaderboard-card,
+  #arcadeLeaderboardList,
+  .juke-status,
+  .speech-chip-badge { font-variant-numeric: tabular-nums; }
+
+  /* Minimum 44x44px Touch Targets & Clean Responsive Stacking */
+  @media (pointer: coarse), (max-width: 768px) {
+    .splash-trigger-btn, .config-btn, .ctrl-btn, .synth-opt-btn, .synth-chip-btn, .dpad-btn {
+      min-height: 44px;
+      min-width: 44px;
+    }
+    .studio-tab {
+      min-height: 44px;
+      min-width: 112px;
+      flex: 1 1 calc(50% - 4px);
+    }
+    .companion-deck { grid-template-columns: 1fr; }
+    .dpad-container { grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(3, 44px); justify-self: center; }
+    .album-hero-card { flex-direction: column; align-items: flex-start !important; }
+  }
+
 </style>
 </head>
 <body>
@@ -1395,14 +1476,19 @@
     </div>
   </div>
   <div class="header-actions">
-    <span class="hw-rev-badge" id="hwRevBadge" title="Dual-Hardware Support: Verified for Old (Rev 1 Puya 0x856014) and New (Rev 2 UCUN 0xB36014) FM-1 devices" style="font-size:0.62rem; padding:4px 8px; border-radius:4px; background:rgba(0,255,102,0.12); border:1px solid #00ff66; color:#00ff66; font-family:var(--font-mono); font-weight:800; cursor:default; display:inline-flex; align-items:center; gap:5px;"><span style="width:6px; height:6px; border-radius:50%; background:#00ff66; box-shadow:0 0 6px #00ff66;"></span> DUAL HW: REV 1 &amp; REV 2</span>
-    <button class="splash-trigger-btn album-btn" id="btnAlbumSplash" style="background:#221528; border-color:#6c3d7e; color:#f5cd79;" onclick="triggerAlbumSplashScreen()" title="View Stack Trace's Chiptunes Album Splash Screen">💿 ALBUM</button>
-    <a href="https://distrokid.com/hyperfollow/stacktrace1/chiptunes-you-didnt-know-you-needed-to-hear" target="_blank" rel="noopener noreferrer" id="btnDistroKidHeader" class="config-btn" style="background:#221528; border-color:#f5cd79; color:#f5cd79;" onclick="this.blur()" title="Stream 'Chiptunes You Didn't Know You Needed to Hear' on DistroKid HyperFollow">🎧 STREAM ALBUM ↗</a>
-    <button class="splash-trigger-btn" id="btnReplaySplash" onclick="triggerSplashScreen()" title="View Arcade Rat Firmware Boot Splash">⚡ SPLASH</button>
-    <a href="../arcade_rat_fm1.fwsc" download="arcade_rat_fm1.fwsc" class="config-btn" style="border-color:#00ff66;color:#00ff66;" title="Download Precompiled M-VAVE FM-1 Firmware (.fwsc, 479,796 B)">⬇️ .FWSC</a>
-    <a href="configurator.html" class="config-btn">⚙️ CONFIG (93)</a>
-    <button class="splash-trigger-btn" id="audioStatusPill" onclick="if(typeof initAudio==='function')initAudio();updateAudioPill();" title="Click to Arm WebAudio" style="border-color:#354656; color:#9bb0ba;">🔇 AUDIO</button>
-    <button class="splash-trigger-btn" id="btnShortcutsHelp" onclick="toggleShortcutsModal(true)" title="Keyboard Shortcuts &amp; Quick Start (?)">❓ HELP</button>
+    <a href="https://distrokid.com/hyperfollow/stacktrace1/chiptunes-you-didnt-know-you-needed-to-hear" target="_blank" rel="noopener noreferrer" id="btnDistroKidHeader" class="config-btn btn-primary" onclick="this.blur()" title="Stream 'Chiptunes You Didn't Know You Needed to Hear' on DistroKid HyperFollow">🎧 Play Album ↗</a>
+    <button class="splash-trigger-btn" id="audioStatusPill" onclick="if(typeof initAudio==='function')initAudio();updateAudioPill();" title="Click to Arm WebAudio">🔇 AUDIO</button>
+    <button class="splash-trigger-btn" id="btnShortcutsHelp" onclick="toggleShortcutsModal(true)" title="Keyboard Shortcuts &amp; Quick Start (?)">?</button>
+    <details class="header-overflow">
+      <summary class="splash-trigger-btn" aria-label="More actions" title="More actions">⋯</summary>
+      <div class="header-overflow-menu">
+        <span class="hw-rev-badge" id="hwRevBadge" title="Dual-Hardware Support: Verified for Old (Rev 1 Puya 0x856014) and New (Rev 2 UCUN 0xB36014) FM-1 devices" style="font-size:var(--fs-meta); padding:6px 8px; border-radius:4px; background:rgba(0,255,102,0.08); color:#00ff66; font-family:var(--font-mono); font-weight:700; cursor:default; display:flex; align-items:center; gap:6px;">● DUAL HW: REV 1 &amp; REV 2</span>
+        <a href="../arcade_rat_fm1.fwsc" download="arcade_rat_fm1.fwsc" class="config-btn" title="Download Precompiled M-VAVE FM-1 Firmware (.fwsc, 479,796 B)">⬇️ Download .FWSC</a>
+        <a href="configurator.html" class="config-btn">⚙️ Configurator (93)</a>
+        <button class="splash-trigger-btn album-btn" id="btnAlbumSplash" onclick="triggerAlbumSplashScreen(); this.closest('details').open=false;" title="View Stack Trace's Chiptunes Album Splash Screen">💿 Album Splash</button>
+        <button class="splash-trigger-btn" id="btnReplaySplash" onclick="triggerSplashScreen(); this.closest('details').open=false;" title="View Arcade Rat Firmware Boot Splash">⚡ Boot Splash</button>
+      </div>
+    </details>
   </div>
 </div>
 
@@ -1444,7 +1530,7 @@
   <button class="studio-tab" id="tabTracker" data-tab="tracker" onclick="setStudioTab('tracker')">🎛️ TRACKER (16-STEP)</button>
   <button class="studio-tab" id="tabDemo" data-tab="demo" onclick="setStudioTab('demo')">🎵 DEMO JUKEBOX</button>
   <button class="studio-tab" id="tabSoundboard" data-tab="soundboard" onclick="setStudioTab('soundboard')">🔊 SFX BANKS (4×27)</button>
-  <button class="studio-tab" id="tabSpeech" data-tab="speech" onclick="setStudioTab('speech')" style="background:linear-gradient(135deg, rgba(0,229,255,0.15) 0%, rgba(13,59,71,0.3) 100%); border-color:#00e5ff; color:#00e5ff; font-weight:800;">🗣️ SPEECH ROM (8)</button>
+  <button class="studio-tab" id="tabSpeech" data-tab="speech" onclick="setStudioTab('speech')">🗣️ SPEECH ROM (8)</button>
   <button class="studio-tab" id="tabTour" data-tab="tour" onclick="setStudioTab('tour')">🎡 TOUR DEMO</button>
 </div>
 
@@ -1453,8 +1539,8 @@
   <!-- Shelf 1: Playable Arcade Vault (8 Games) -->
   <div class="context-shelf active" id="shelfArcade">
     <div class="shelf-header">
-      <span>🕹️ PLAYABLE ARCADE VAULT · CLICK ANY GAME TO LAUNCH INSTANTLY</span>
-      <span class="tag">8 ARCADE CLASSICS AVAILABLE</span>
+      <span>ARCADE VAULT</span>
+      <span class="tag">8 GAMES</span>
     </div>
     <div class="arcade-gallery-grid">
       <div class="arcade-card active" id="btnGamePacman" data-game="pacman" onclick="switchActiveGame('pacman')">
@@ -1538,15 +1624,21 @@
     </div>
 
     <!-- Arcade Hall of Fame Leaderboard Strip -->
-    <div class="arcade-leaderboard-card" id="arcadeLeaderboardCard" style="margin-top:6px; background:rgba(12,16,22,0.85); border:1px solid rgba(245,166,35,0.22); border-radius:6px; padding:4px 8px;">
-      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:4px;">
-        <span style="font-size:0.65rem; font-weight:800; color:#f5a623; font-family:var(--font-mono); letter-spacing:0.8px;">🏆 LEADERBOARD: <span id="lbCurrentGameTag" style="color:#aae4c8;">PAC-MAN (1980)</span></span>
-        <button class="synth-opt-btn" style="font-size:0.56rem; padding:2px 5px;" onclick="promptCurrentGameInitials()">✍️ SUBMIT INITIALS</button>
+    <details class="clean-accordion">
+      <summary>
+        <span>🏆 LEADERBOARD · <span id="lbAccordionTag">TOP SCORES</span></span>
+        <span>VIEW ▾</span>
+      </summary>
+      <div class="arcade-leaderboard-card" id="arcadeLeaderboardCard">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:4px;">
+          <span style="font-size:0.65rem; font-weight:800; color:#f5a623; font-family:var(--font-mono); letter-spacing:0.8px;">🏆 LEADERBOARD: <span id="lbCurrentGameTag" style="color:#aae4c8;">PAC-MAN (1980)</span></span>
+          <button class="synth-opt-btn" style="font-size:0.56rem; padding:2px 5px;" onclick="promptCurrentGameInitials()">✍️ SUBMIT INITIALS</button>
+        </div>
+        <div id="arcadeLeaderboardList" style="display:grid; grid-template-columns: repeat(5, 1fr); gap:4px; font-family:var(--font-mono); font-size:0.62rem;">
+          <!-- Populated dynamically -->
+        </div>
       </div>
-      <div id="arcadeLeaderboardList" style="display:grid; grid-template-columns: repeat(5, 1fr); gap:4px; font-family:var(--font-mono); font-size:0.62rem;">
-        <!-- Populated dynamically -->
-      </div>
-    </div>
+    </details>
   </div>
 
   <!-- Shelf 2: Synth Studio (5 Soundchips + Live Tweak) -->
@@ -2017,7 +2109,6 @@
       <span class="status-tag">ACTIVE</span>
     </div>
     <div style="font-size:0.62rem; color:#8fa5a0;" id="controlsHint">STEER: <b>WASD / ARROWS / D-PAD / SCREEN QUADRANTS</b></div>
-    <div style="font-size:0.62rem; color:#8fa5a0;">ACTIONS: <b>1/C</b>=COIN, <b>5/ENTER</b>=START, <b>SPACE</b>=QUICK PLAY, <b>R</b>=REWIND, <b>I/G</b>=IMMORTAL, <b>L/N</b>=SKIP LVL</div>
     <div class="crt-toggle">
       <span>SCANLINES: <b id="crtStatusText">ENABLED</b> (PRESS K)</span>
       <span>AUDIO DSP: <b>24-BIT TAPE ECHO & LPF</b></span>
