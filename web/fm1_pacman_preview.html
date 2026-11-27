@@ -21698,7 +21698,7 @@ function renderCrazyClimber() {
     ctx.strokeStyle = '#ffffff';
     ctx.lineWidth = 1.0;
     ctx.beginPath();
-    ctx.moveTo(chopX, chopY + 12); ctx.lineTo(chopX, cy - 8);
+    ctx.moveTo(chopX, chopY + 12); ctx.lineTo(chopX, 122);
     ctx.stroke();
   }
 
@@ -26190,6 +26190,7 @@ function handleUnifiedAction(act, isDown = true) {
         return;
       }
       const m = dkongGame.mario;
+      if (m.state === 'dead' || m.state === 'gameover') return;
       if (act === 'left') {
         if (isDown) {
           m.vx = -1.8;
