@@ -21,7 +21,7 @@ const requiredElements = [
   'id="card_VOX_WIZARD"',
   'id="card_VOX_GORF"',
   'id="card_VOX_DRAGON"',
-  '🗣️ SPEECH ROM (8)'
+  'data-tab="speech"'
 ];
 
 requiredElements.forEach(item => {

@@ -15,19 +15,19 @@
     --sp-4: 16px;
     --sp-6: 24px;
     /* Neutral Surface Hierarchy */
-    --surface-0: #0b0f14;
-    --surface-1: #11161c;
-    --surface-2: #171e26;
-    --surface-3: #1f2933;
-    --border-subtle: rgba(255, 255, 255, 0.08);
-    --border-strong: rgba(255, 255, 255, 0.16);
+    --surface-0: #090c10;
+    --surface-1: #0f141a;
+    --surface-2: #151c24;
+    --surface-3: #1c2530;
+    --border-subtle: rgba(255, 255, 255, 0.06);
+    --border-strong: rgba(255, 255, 255, 0.12);
     /* 3-Tier Typography */
     --fs-heading: 1.125rem;
     --fs-body: 0.78rem;
     --fs-meta: 0.65rem;
     --text-primary: #edf3f5;
     --text-secondary: #a8b7bc;
-    --text-muted: #7b8c91;
+    --text-muted: #6f8086;
     --ease-ui: 180ms ease;
     /* Semantic Accents */
     --accent: #aae4c8;
@@ -57,7 +57,8 @@
     align-items: center;
     justify-content: flex-start;
     min-height: 100vh;
-    padding: var(--sp-4) var(--sp-4) var(--sp-6);
+    padding: var(--sp-6) var(--sp-4) 48px;
+    gap: 0;
     overflow-x: hidden;
   }
 
@@ -68,15 +69,15 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: var(--sp-3);
+    margin-bottom: var(--sp-4);
     padding: 0 var(--sp-1);
     flex-wrap: wrap;
     gap: var(--sp-2);
   }
   .branding-wrap { display: flex; align-items: center; gap: var(--sp-3); }
   .header-avatar {
-    width: 36px;
-    height: 36px;
+    width: 30px;
+    height: 30px;
     border-radius: 50%;
     border: none !important;
     outline: none !important;
@@ -89,7 +90,7 @@
   }
   .header-avatar:hover { transform: scale(1.06); }
 
-  .brand-sub { font-size: var(--fs-meta); font-weight: 800; color: var(--accent); letter-spacing: 1.5px; text-transform: uppercase; font-family: var(--font-mono); }
+  .brand-sub { display: none; }
   h1 {
     font-size: var(--fs-heading);
     font-weight: 900;
@@ -103,21 +104,22 @@
   }
   .version-tag {
     font-size: var(--fs-meta);
-    color: var(--surface-0);
-    background: var(--accent);
+    color: var(--text-muted);
+    background: var(--surface-2);
+    border: 1px solid var(--border-subtle);
     padding: 2px 6px;
     border-radius: 4px;
-    font-weight: 800;
+    font-weight: 600;
     letter-spacing: 0.6px;
     font-variant-numeric: tabular-nums;
   }
-  .subtitle { font-size: var(--fs-meta); color: var(--text-muted); font-family: var(--font-mono); }
+  .subtitle { display: none; }
 
   .header-actions { display: flex; gap: var(--sp-2); align-items: center; flex-wrap: wrap; }
   .splash-trigger-btn, .config-btn {
     background: transparent;
-    border: 1px solid var(--border-strong);
-    color: var(--text-secondary);
+    border: 1px solid transparent;
+    color: var(--text-muted);
     padding: 6px var(--sp-3);
     min-height: 32px;
     font-size: var(--fs-meta);
@@ -133,19 +135,19 @@
   }
   .splash-trigger-btn:hover, .config-btn:hover {
     background: var(--surface-2);
-    border-color: var(--text-secondary);
+    border-color: var(--border-subtle);
     color: var(--text-primary);
   }
   .btn-primary {
-    background: #f5cd79 !important;
-    border: 1px solid #f5cd79 !important;
-    color: #12161c !important;
+    background: #e6c67e !important;
+    border: 1px solid #e6c67e !important;
+    color: #11151b !important;
     font-weight: 800 !important;
   }
   .btn-primary:hover {
-    background: #ffe09e !important;
-    border-color: #ffe09e !important;
-    color: #0b0f14 !important;
+    background: #f0d79a !important;
+    border-color: #f0d79a !important;
+    color: #090c10 !important;
   }
 
   /* Header Overflow Menu */
@@ -175,50 +177,53 @@
     max-width: 960px;
     display: flex;
     flex-wrap: wrap;
-    gap: var(--sp-1);
-    background: var(--surface-1);
-    padding: var(--sp-1);
-    border-radius: 10px;
-    border: 1px solid var(--border-subtle);
-    margin-bottom: var(--sp-2);
+    gap: var(--sp-2);
+    background: transparent;
+    padding: 0;
+    border-radius: 0;
+    border: none;
+    border-bottom: 1px solid var(--border-subtle);
+    margin-bottom: var(--sp-3);
   }
   .studio-tab {
-    flex: 1;
-    min-width: 100px;
+    flex: 0 1 auto;
+    min-width: 0;
     min-height: 36px;
     background: transparent;
-    border: 1px solid transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
     color: var(--text-muted);
-    padding: var(--sp-2) 10px;
-    border-radius: 6px;
-    font-size: var(--fs-meta);
-    font-weight: 700;
+    padding: var(--sp-2) var(--sp-3);
+    border-radius: 0;
+    font-size: var(--fs-body);
+    font-weight: 500;
     font-variant-numeric: tabular-nums;
     cursor: pointer;
-    transition: background var(--ease-ui), border-color var(--ease-ui), color var(--ease-ui);
+    transition: color var(--ease-ui), border-color var(--ease-ui);
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 5px;
     white-space: nowrap;
-    letter-spacing: 0.2px;
+    letter-spacing: 0;
   }
   .studio-tab:hover {
     color: var(--text-primary);
-    background: var(--surface-2);
-    border-color: var(--border-subtle);
+    background: transparent;
+    border-color: transparent;
   }
   .studio-tab.active {
-    background: var(--surface-3);
+    background: transparent;
     color: var(--text-primary);
-    border-color: var(--border-strong);
+    border-bottom-color: var(--accent);
+    font-weight: 600;
   }
 
   /* Context Shelves */
   .shelf-wrap {
     width: 100%;
     max-width: 960px;
-    margin-bottom: var(--sp-2);
+    margin-bottom: var(--sp-4);
   }
   .context-shelf {
     display: none;
@@ -233,6 +238,15 @@
   }
   .context-shelf.active {
     display: flex;
+  }
+  #shelfArcade.context-shelf {
+    background: transparent;
+    border: none;
+    padding: 0;
+    gap: var(--sp-2);
+  }
+  #shelfArcade > .shelf-header {
+    display: none;
   }
   .shelf-header {
     display: flex;
@@ -254,11 +268,11 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* Arcade Vault Shelf (8 Playable Games Gallery) */
+  /* Arcade Vault Shelf (8 Playable Games Pill Strip) */
   .arcade-gallery-grid {
     display: grid;
     grid-template-columns: repeat(8, 1fr);
-    gap: var(--sp-2);
+    gap: var(--sp-1);
     width: 100%;
   }
   @media (max-width: 900px) {
@@ -268,45 +282,35 @@
     .arcade-gallery-grid { grid-template-columns: repeat(2, 1fr); }
   }
   .arcade-card {
-    background: var(--surface-2);
+    background: transparent;
     border: 1px solid var(--border-subtle);
-    border-radius: 8px;
-    padding: var(--sp-2) var(--sp-1);
+    border-radius: 999px;
+    padding: 8px 10px;
+    min-height: 36px;
     display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: center;
     text-align: center;
     cursor: pointer;
-    transition: background var(--ease-ui), border-color var(--ease-ui), transform var(--ease-ui);
-    gap: var(--sp-1);
+    transition: background var(--ease-ui), border-color var(--ease-ui), color var(--ease-ui);
+    gap: 0;
   }
   .arcade-card:hover {
     border-color: var(--border-strong);
-    transform: translateY(-1px);
-    background: var(--surface-3);
+    background: var(--surface-2);
   }
   .arcade-card.active {
-    background: rgba(170, 228, 200, 0.10);
+    background: var(--surface-2);
     border-color: var(--accent);
     box-shadow: none;
+    color: var(--text-primary);
   }
-  .arcade-card .card-emoji { font-size: 1.15rem; line-height: 1.2; }
-  .arcade-card .card-name { font-size: var(--fs-meta); font-weight: 800; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-  .arcade-card .card-meta { font-size: 0.56rem; color: var(--text-muted); font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
-  .arcade-card .card-badge {
-    font-size: 0.50rem;
-    padding: 2px 5px;
-    border-radius: 4px;
-    background: var(--surface-3);
-    color: var(--text-secondary);
-    font-weight: 700;
-    text-transform: uppercase;
-    margin-top: 2px;
-  }
-  .arcade-card.active .card-badge {
-    background: var(--accent);
-    color: var(--surface-0);
-  }
+  .arcade-card .card-emoji,
+  .arcade-card .card-meta,
+  .arcade-card .card-badge { display: none; }
+  .arcade-card .card-name { font-size: 0.72rem; font-weight: 600; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .arcade-card.active .card-name { color: var(--accent); }
 
   /* Vintage Speech ROM Shelf (8 Emulated Speech Chips) */
   .speech-grid {
@@ -1034,20 +1038,22 @@
 
   /* Clean Telemetry Banner */
   .status-banner {
-    background: var(--surface-1);
-    padding: var(--sp-3) var(--sp-4);
-    border-radius: 10px;
-    border: 1px solid var(--border-subtle);
+    background: transparent;
+    padding: var(--sp-3) var(--sp-1);
+    border-radius: 0;
+    border: none;
+    border-top: 1px solid var(--border-subtle);
     font-size: var(--fs-meta);
     display: flex;
     flex-direction: column;
     justify-content: space-around;
     gap: var(--sp-2);
-    color: var(--text-secondary);
+    color: var(--text-muted);
     box-shadow: none;
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
   }
+  #controlsHint { display: none; }
   .telemetry-row { display: flex; justify-content: space-between; align-items: center; }
   .status-banner b { color: var(--accent); }
   .status-tag { color: var(--green-neon); font-weight: 800; }
@@ -1186,24 +1192,24 @@
     flex-wrap: wrap;
     justify-content: center;
     align-items: center;
-    background: var(--surface-1);
-    border: 1px solid var(--border-subtle);
-    border-radius: 10px;
-    padding: var(--sp-2);
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 0;
     gap: var(--sp-2);
-    margin: var(--sp-3) 0;
+    margin: var(--sp-4) 0 var(--sp-3);
   }
   .ctrl-btn {
     flex: 1 1 auto;
-    min-width: 72px;
+    min-width: 64px;
     min-height: 36px;
-    background: var(--surface-2);
-    color: var(--text-primary);
+    background: var(--surface-1);
+    color: var(--text-secondary);
     border: 1px solid var(--border-subtle);
-    border-radius: 6px;
-    font-family: var(--font-mono);
-    font-size: var(--fs-meta);
-    font-weight: 700;
+    border-radius: 8px;
+    font-family: var(--font-ui);
+    font-size: 0.70rem;
+    font-weight: 600;
     padding: var(--sp-2) var(--sp-3);
     cursor: pointer;
     text-align: center;
@@ -1212,9 +1218,9 @@
     user-select: none;
   }
   .ctrl-btn:hover {
-    background: var(--surface-3);
+    background: var(--surface-2);
     border-color: var(--border-strong);
-    color: #fff;
+    color: var(--text-primary);
   }
   .ctrl-btn:active, .ctrl-btn.pressed {
     background: var(--accent) !important;
@@ -1224,9 +1230,9 @@
   /* Single High-Contrast Primary CTA in Controller Deck */
   .ctrl-btn.ctrl-action {
     background: var(--accent);
-    color: #0c1c15;
+    color: #0b1913;
     border-color: var(--accent);
-    font-weight: 900;
+    font-weight: 700;
   }
   .ctrl-btn.ctrl-action:hover {
     background: #c7f0dc;
@@ -1244,8 +1250,8 @@
   .ctrl-btn.ctrl-zoom,
   .ctrl-btn.ctrl-god,
   .ctrl-btn.ctrl-skip {
-    background: transparent;
-    border: 1px solid var(--border-strong);
+    background: var(--surface-1);
+    border: 1px solid var(--border-subtle);
     color: var(--text-secondary);
   }
   .ctrl-btn.ctrl-god.active, .ctrl-btn.ctrl-god:active, .ctrl-btn.ctrl-god.pressed {
@@ -1427,18 +1433,19 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: var(--sp-2) var(--sp-3);
-    background: var(--surface-2);
-    border-radius: 6px;
-    font-size: var(--fs-meta);
-    font-weight: 700;
-    color: var(--text-secondary);
-    font-family: var(--font-mono);
+    padding: 6px var(--sp-1);
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    font-family: var(--font-ui);
     font-variant-numeric: tabular-nums;
-    transition: background var(--ease-ui), color var(--ease-ui);
+    transition: color var(--ease-ui);
   }
   .clean-accordion > summary::-webkit-details-marker { display: none; }
-  .clean-accordion > summary:hover { background: var(--surface-3); color: var(--text-primary); }
+  .clean-accordion > summary:hover { background: transparent; color: var(--text-primary); }
   .screen-caption,
   .arcade-leaderboard-card,
   #arcadeLeaderboardList,
@@ -1453,8 +1460,11 @@
     }
     .studio-tab {
       min-height: 44px;
-      min-width: 112px;
-      flex: 1 1 calc(50% - 4px);
+      flex: 0 1 auto;
+      padding: var(--sp-2) var(--sp-3);
+    }
+    .arcade-card {
+      min-height: 44px;
     }
     .companion-deck { grid-template-columns: 1fr; }
     .dpad-container { grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(3, 44px); justify-self: center; }
@@ -1476,17 +1486,17 @@
     </div>
   </div>
   <div class="header-actions">
-    <a href="https://distrokid.com/hyperfollow/stacktrace1/chiptunes-you-didnt-know-you-needed-to-hear" target="_blank" rel="noopener noreferrer" id="btnDistroKidHeader" class="config-btn btn-primary" onclick="this.blur()" title="Stream 'Chiptunes You Didn't Know You Needed to Hear' on DistroKid HyperFollow">🎧 Play Album ↗</a>
-    <button class="splash-trigger-btn" id="audioStatusPill" onclick="if(typeof initAudio==='function')initAudio();updateAudioPill();" title="Click to Arm WebAudio">🔇 AUDIO</button>
+    <a href="https://distrokid.com/hyperfollow/stacktrace1/chiptunes-you-didnt-know-you-needed-to-hear" target="_blank" rel="noopener noreferrer" id="btnDistroKidHeader" class="config-btn btn-primary" onclick="this.blur()" title="Stream 'Chiptunes You Didn't Know You Needed to Hear' on DistroKid HyperFollow">Play Album ↗</a>
+    <button class="splash-trigger-btn" id="audioStatusPill" onclick="if(typeof initAudio==='function')initAudio();updateAudioPill();" title="Click to Arm WebAudio">Audio</button>
     <button class="splash-trigger-btn" id="btnShortcutsHelp" onclick="toggleShortcutsModal(true)" title="Keyboard Shortcuts &amp; Quick Start (?)">?</button>
     <details class="header-overflow">
       <summary class="splash-trigger-btn" aria-label="More actions" title="More actions">⋯</summary>
       <div class="header-overflow-menu">
         <span class="hw-rev-badge" id="hwRevBadge" title="Dual-Hardware Support: Verified for Old (Rev 1 Puya 0x856014) and New (Rev 2 UCUN 0xB36014) FM-1 devices" style="font-size:var(--fs-meta); padding:6px 8px; border-radius:4px; background:rgba(0,255,102,0.08); color:#00ff66; font-family:var(--font-mono); font-weight:700; cursor:default; display:flex; align-items:center; gap:6px;">● DUAL HW: REV 1 &amp; REV 2</span>
-        <a href="../arcade_rat_fm1.fwsc" download="arcade_rat_fm1.fwsc" class="config-btn" title="Download Precompiled M-VAVE FM-1 Firmware (.fwsc, 479,796 B)">⬇️ Download .FWSC</a>
-        <a href="configurator.html" class="config-btn">⚙️ Configurator (93)</a>
-        <button class="splash-trigger-btn album-btn" id="btnAlbumSplash" onclick="triggerAlbumSplashScreen(); this.closest('details').open=false;" title="View Stack Trace's Chiptunes Album Splash Screen">💿 Album Splash</button>
-        <button class="splash-trigger-btn" id="btnReplaySplash" onclick="triggerSplashScreen(); this.closest('details').open=false;" title="View Arcade Rat Firmware Boot Splash">⚡ Boot Splash</button>
+        <a href="../arcade_rat_fm1.fwsc" download="arcade_rat_fm1.fwsc" class="config-btn" title="Download Precompiled M-VAVE FM-1 Firmware (.fwsc, 479,796 B)">Download .FWSC</a>
+        <a href="configurator.html" class="config-btn">Configurator (93)</a>
+        <button class="splash-trigger-btn album-btn" id="btnAlbumSplash" onclick="triggerAlbumSplashScreen(); this.closest('details').open=false;" title="View Stack Trace's Chiptunes Album Splash Screen">Album Splash</button>
+        <button class="splash-trigger-btn" id="btnReplaySplash" onclick="triggerSplashScreen(); this.closest('details').open=false;" title="View Arcade Rat Firmware Boot Splash">Boot Splash</button>
       </div>
     </details>
   </div>
@@ -1525,13 +1535,13 @@
 
 <!-- Two-Tier Studio Workspace Navigation -->
 <div class="studio-nav-bar">
-  <button class="studio-tab active" id="tabArcade" data-tab="arcade" onclick="setStudioTab('arcade')">🕹️ ARCADE VAULT (8)</button>
-  <button class="studio-tab" id="tabSynth" data-tab="synth" onclick="setStudioTab('synth')">🎹 SYNTH STUDIO (5)</button>
-  <button class="studio-tab" id="tabTracker" data-tab="tracker" onclick="setStudioTab('tracker')">🎛️ TRACKER (16-STEP)</button>
-  <button class="studio-tab" id="tabDemo" data-tab="demo" onclick="setStudioTab('demo')">🎵 DEMO JUKEBOX</button>
-  <button class="studio-tab" id="tabSoundboard" data-tab="soundboard" onclick="setStudioTab('soundboard')">🔊 SFX BANKS (4×27)</button>
-  <button class="studio-tab" id="tabSpeech" data-tab="speech" onclick="setStudioTab('speech')">🗣️ SPEECH ROM (8)</button>
-  <button class="studio-tab" id="tabTour" data-tab="tour" onclick="setStudioTab('tour')">🎡 TOUR DEMO</button>
+  <button class="studio-tab active" id="tabArcade" data-tab="arcade" onclick="setStudioTab('arcade')">Arcade</button>
+  <button class="studio-tab" id="tabSynth" data-tab="synth" onclick="setStudioTab('synth')">Synth</button>
+  <button class="studio-tab" id="tabTracker" data-tab="tracker" onclick="setStudioTab('tracker')">Tracker</button>
+  <button class="studio-tab" id="tabDemo" data-tab="demo" onclick="setStudioTab('demo')">Jukebox</button>
+  <button class="studio-tab" id="tabSoundboard" data-tab="soundboard" onclick="setStudioTab('soundboard')">SFX</button>
+  <button class="studio-tab" id="tabSpeech" data-tab="speech" onclick="setStudioTab('speech')">Speech</button>
+  <button class="studio-tab" id="tabTour" data-tab="tour" onclick="setStudioTab('tour')">Tour</button>
 </div>
 
 <!-- Context Shelves -->
@@ -1593,25 +1603,6 @@
       </div>
     </div>
 
-    <!-- Active Arcade Mission & How-To-Play Ribbon -->
-    <div class="arcade-mission-card" id="arcadeMissionCard">
-      <div class="mission-header">
-        <span class="mission-title" id="missionTitle">PAC-MAN (1980 NAMCO)</span>
-        <span class="mission-badge" id="missionBadge">MAZE CHASE · Z80 + WSG</span>
-      </div>
-      <div class="mission-body">
-        <div class="mission-col">
-          <span class="mission-label">🎯 GOAL:</span>
-          <span class="mission-text" id="missionObjective">Navigate maze, eat 244 dots and 4 energizers! Avoid Blinky, Pinky, Inky & Clyde.</span>
-        </div>
-        <div class="mission-col">
-          <span class="mission-label">🕹️ KEYS:</span>
-          <span class="mission-text" id="missionControls"><b>WASD/Arrows</b> · <b>1</b> Coin · <b>5</b> Start · <b>Space</b> Quick Play</span>
-        </div>
-        <span class="mission-text" id="missionTip" style="display:none;"></span>
-      </div>
-    </div>
-
     <!-- Interactive Tactical Arcade Controller Deck (Preserved for compatibility) -->
     <div class="arcade-deck-row" style="display:none;">
       <button class="synth-opt-btn" id="shelfBtnLeft" onclick="pulseUnifiedAction('left')" title="Left (A / ◀)">◀ LEFT (A)</button>
@@ -1623,12 +1614,31 @@
       <button class="synth-opt-btn" id="shelfBtnStart" onclick="start1P()" title="Start Game (5 / Enter)">▶ START (5)</button>
     </div>
 
-    <!-- Arcade Hall of Fame Leaderboard Strip -->
+    <!-- Collapsible Game Info & Leaderboard Drawer -->
     <details class="clean-accordion">
       <summary>
-        <span>🏆 LEADERBOARD · <span id="lbAccordionTag">TOP SCORES</span></span>
-        <span>VIEW ▾</span>
+        <span>Game Info &amp; Leaderboard</span>
+        <span>▾</span>
       </summary>
+      <div class="arcade-mission-card" id="arcadeMissionCard">
+        <div class="mission-header">
+          <span class="mission-title" id="missionTitle">PAC-MAN (1980 NAMCO)</span>
+          <span class="mission-badge" id="missionBadge">MAZE CHASE · Z80 + WSG</span>
+        </div>
+        <div class="mission-body">
+          <div class="mission-col">
+            <span class="mission-label">🎯 GOAL:</span>
+            <span class="mission-text" id="missionObjective">Navigate maze, eat 244 dots and 4 energizers! Avoid Blinky, Pinky, Inky & Clyde.</span>
+          </div>
+          <div class="mission-col">
+            <span class="mission-label">🕹️ KEYS:</span>
+            <span class="mission-text" id="missionControls"><b>WASD/Arrows</b> · <b>1</b> Coin · <b>5</b> Start · <b>Space</b> Quick Play</span>
+          </div>
+          <span class="mission-text" id="missionTip" style="display:none;"></span>
+        </div>
+      </div>
+
+      <!-- Arcade Hall of Fame Leaderboard Strip -->
       <div class="arcade-leaderboard-card" id="arcadeLeaderboardCard">
         <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:4px;">
           <span style="font-size:0.65rem; font-weight:800; color:#f5a623; font-family:var(--font-mono); letter-spacing:0.8px;">🏆 LEADERBOARD: <span id="lbCurrentGameTag" style="color:#aae4c8;">PAC-MAN (1980)</span></span>
@@ -2073,16 +2083,16 @@
 
 <!-- On-Screen Arcade Quick Controller Bar (Mouse, Touch & Visual Key Feedback) -->
 <div class="arcade-controller-deck" id="arcadeControllerDeck">
-  <button class="ctrl-btn" id="ctrlBtnLeft" title="Left (A / ◀)">◀ LEFT</button>
-  <button class="ctrl-btn" id="ctrlBtnUp" title="Up / Jump (W / ▲)">▲ UP</button>
-  <button class="ctrl-btn" id="ctrlBtnDown" title="Down / Climb (S / ▼)">▼ DOWN</button>
-  <button class="ctrl-btn" id="ctrlBtnRight" title="Right (D / ▶)">▶ RIGHT</button>
-  <button class="ctrl-btn ctrl-action" id="ctrlBtnFire" title="Action / Fire / Jump (Space)">🔴 ACTION</button>
-  <button class="ctrl-btn ctrl-coin" id="ctrlBtnCoin" title="Insert Coin (1 / C)">🪙 COIN</button>
-  <button class="ctrl-btn ctrl-start" id="ctrlBtnStart" title="Start Game (5 / Enter)">▶ START</button>
-  <button class="ctrl-btn ctrl-god" id="ctrlBtnImmortal" onclick="toggleImmortalMode()" title="Toggle Immortal God Mode (I / G)">⚡ IMMORTAL</button>
-  <button class="ctrl-btn ctrl-skip" id="ctrlBtnLevelSkip" onclick="skipCurrentLevel()" title="Skip Current Level / Advance Stage (L / Shift+N)">⏩ SKIP LVL</button>
-  <button class="ctrl-btn ctrl-zoom" id="ctrlBtnZoom" onclick="toggleScreenZoom()" title="Toggle 2X Screen Zoom (Z)">🔍 ZOOM</button>
+  <button class="ctrl-btn" id="ctrlBtnLeft" title="Left (A / ◀)">◀</button>
+  <button class="ctrl-btn" id="ctrlBtnUp" title="Up / Jump (W / ▲)">▲</button>
+  <button class="ctrl-btn" id="ctrlBtnDown" title="Down / Climb (S / ▼)">▼</button>
+  <button class="ctrl-btn" id="ctrlBtnRight" title="Right (D / ▶)">▶</button>
+  <button class="ctrl-btn ctrl-action" id="ctrlBtnFire" title="Action / Fire / Jump (Space)">Action</button>
+  <button class="ctrl-btn ctrl-coin" id="ctrlBtnCoin" title="Insert Coin (1 / C)">Coin</button>
+  <button class="ctrl-btn ctrl-start" id="ctrlBtnStart" title="Start Game (5 / Enter)">Start</button>
+  <button class="ctrl-btn ctrl-god" id="ctrlBtnImmortal" onclick="toggleImmortalMode()" title="Toggle Immortal God Mode (I / G)">God</button>
+  <button class="ctrl-btn ctrl-skip" id="ctrlBtnLevelSkip" onclick="skipCurrentLevel()" title="Skip Current Level / Advance Stage (L / Shift+N)">Skip</button>
+  <button class="ctrl-btn ctrl-zoom" id="ctrlBtnZoom" onclick="toggleScreenZoom()" title="Toggle 2X Screen Zoom (Z)">Zoom</button>
 </div>
 
 <!-- =========================================================================
