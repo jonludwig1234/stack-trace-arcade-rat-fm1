@@ -20,3 +20,4 @@ test_snap.png
 tools/node_modules/
 .hermes/
 build/
+web/*.wav

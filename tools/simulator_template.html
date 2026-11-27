@@ -1487,16 +1487,17 @@
   </div>
   <div class="header-actions">
     <a href="https://distrokid.com/hyperfollow/stacktrace1/chiptunes-you-didnt-know-you-needed-to-hear" target="_blank" rel="noopener noreferrer" id="btnDistroKidHeader" class="config-btn btn-primary" onclick="this.blur()" title="Stream 'Chiptunes You Didn't Know You Needed to Hear' on DistroKid HyperFollow">Play Album ↗</a>
-    <button class="splash-trigger-btn" id="audioStatusPill" onclick="if(typeof initAudio==='function')initAudio();updateAudioPill();" title="Click to Arm WebAudio">Audio</button>
+    <button class="splash-trigger-btn" id="audioStatusPill" onclick="toggleAudioMute()" title="Toggle WebAudio Mute / Unmute" aria-pressed="false">Audio</button>
     <button class="splash-trigger-btn" id="btnShortcutsHelp" onclick="toggleShortcutsModal(true)" title="Keyboard Shortcuts &amp; Quick Start (?)">?</button>
     <details class="header-overflow">
       <summary class="splash-trigger-btn" aria-label="More actions" title="More actions">⋯</summary>
       <div class="header-overflow-menu">
-        <span class="hw-rev-badge" id="hwRevBadge" title="Dual-Hardware Support: Verified for Old (Rev 1 Puya 0x856014) and New (Rev 2 UCUN 0xB36014) FM-1 devices" style="font-size:var(--fs-meta); padding:6px 8px; border-radius:4px; background:rgba(0,255,102,0.08); color:#00ff66; font-family:var(--font-mono); font-weight:700; cursor:default; display:flex; align-items:center; gap:6px;">● DUAL HW: REV 1 &amp; REV 2</span>
+        <span class="hw-rev-badge" id="hwRevBadge" title="Dual-Hardware Support: Verified for Old (Rev 1 Puya 0x856014) and New (Rev 2 UCUN 0xB36014) FM-1 devices" style="font-size:var(--fs-meta); padding:6px 8px; border-radius:4px; background:rgba(170,228,200,0.08); color:var(--accent); font-family:var(--font-mono); font-weight:700; cursor:default; display:flex; align-items:center; gap:6px;">● DUAL HW: REV 1 &amp; REV 2</span>
         <a href="../arcade_rat_fm1.fwsc" download="arcade_rat_fm1.fwsc" class="config-btn" title="Download Precompiled M-VAVE FM-1 Firmware (.fwsc, 479,796 B)">Download .FWSC</a>
-        <a href="configurator.html" class="config-btn">Configurator (93)</a>
+        <a href="configurator.html" class="config-btn">Configurator (8)</a>
         <button class="splash-trigger-btn album-btn" id="btnAlbumSplash" onclick="triggerAlbumSplashScreen(); this.closest('details').open=false;" title="View Stack Trace's Chiptunes Album Splash Screen">Album Splash</button>
         <button class="splash-trigger-btn" id="btnReplaySplash" onclick="triggerSplashScreen(); this.closest('details').open=false;" title="View Arcade Rat Firmware Boot Splash">Boot Splash</button>
+        <span id="buildVersionStamp" style="font-size:0.60rem; color:var(--text-muted); padding:4px 8px; font-family:var(--font-mono); border-top:1px solid var(--border-subtle); margin-top:2px;">Build v1.0 · Verified 8-ROM Suite</span>
       </div>
     </details>
   </div>
@@ -1654,7 +1655,7 @@
   <!-- Shelf 2: Synth Studio (5 Soundchips + Live Tweak) -->
   <div class="context-shelf" id="shelfSynth">
     <div class="shelf-header">
-      <span>🎹 LIVE MULTI-ENGINE SYNTHESIZER · 5 SOUNDCHIPS & VECTOR OSC</span>
+      <span>LIVE MULTI-ENGINE SYNTHESIZER · 5 SOUNDCHIPS & VECTOR OSC</span>
       <span class="tag" id="synthStatusTag">POLYPHONIC · 60Hz</span>
     </div>
     <div class="synth-section">
@@ -1699,7 +1700,7 @@
   <!-- Shelf 3: 16-Step Chiptune Tracker -->
   <div class="context-shelf" id="shelfTracker">
     <div class="shelf-header">
-      <span>🎛️ 16-STEP CHIPTUNE TRACKER · 8 ARCHITECTURE PATTERNS</span>
+      <span>16-STEP CHIPTUNE TRACKER · 8 ARCHITECTURE PATTERNS</span>
       <span class="tag" id="trackerStatusTag">LOOP: STOPPED</span>
     </div>
     <div class="synth-section">
@@ -1776,8 +1777,8 @@
   <!-- Shelf 5: 4-Bank Iconic Arcade Soundboard -->
   <div class="context-shelf" id="shelfSoundboard">
     <div class="shelf-header">
-      <span id="sfxBoardTitle">🔊 ICONIC ARCADE SOUNDBOARD · 4 MASTER BANKS & 27 HARDWARE PADS</span>
-      <span class="tag" id="sfxBankTag" style="color:#f5a623; border-color:#f5a623;">BANK 1: GOLDEN AGE (27 SFX)</span>
+      <span id="sfxBoardTitle">ICONIC ARCADE SOUNDBOARD · 4 MASTER BANKS & 27 HARDWARE PADS</span>
+      <span class="tag" id="sfxBankTag" style="color:var(--text-secondary); border-color:var(--border-subtle);">BANK 1: GOLDEN AGE (27 SFX)</span>
     </div>
     <div class="synth-section">
       <!-- 4 Bank Navigation Selector -->
@@ -1817,8 +1818,8 @@
   <!-- Shelf 5B: Vintage Speech ROM (8 Emulated Arcade Voice Synthesizers) -->
   <div class="context-shelf" id="shelfSpeech">
     <div class="shelf-header">
-      <span>🗣️ VINTAGE ARCADE SPEECH & PCM SAMPLE-ROM SYNTHESIZER · PURE WEB AUDIO FORMANT ENGINE</span>
-      <span class="tag" id="speechRomTag" style="color:#00e5ff; border-color:#00e5ff;">8 AUTHENTIC VOICE PHRASES (1980–1983)</span>
+      <span>VINTAGE ARCADE SPEECH & PCM SAMPLE-ROM SYNTHESIZER · WEB AUDIO FORMANT ENGINE</span>
+      <span class="tag" id="speechRomTag" style="color:var(--text-secondary); border-color:var(--border-subtle);">8 AUTHENTIC VOICE PHRASES (1980–1983)</span>
     </div>
     <div class="synth-section">
       <!-- Telemetry and Status Banner -->
@@ -1942,7 +1943,7 @@
   <!-- Shelf 6: Tour All ROMs -->
   <div class="context-shelf" id="shelfTour">
     <div class="shelf-header">
-      <span>🎡 ATTRACT TOUR DEMO · CYCLING ALL 8 INSTALLED ARCADE ENGINES</span>
+      <span>ATTRACT TOUR DEMO · CYCLING ALL 8 INSTALLED ARCADE ENGINES</span>
       <span class="tag">AUTO-ROTATING AT 60 FPS</span>
     </div>
     <div class="synth-section">
@@ -11876,13 +11877,45 @@ function toggleShortcutsModal(show) {
   }
 }
 
+let audioMuted = false;
+function toggleAudioMute() {
+  const pill = document.getElementById('audioStatusPill');
+  const armed = typeof audioCtx !== 'undefined' && audioCtx && audioCtx.state === 'running';
+  if (!armed || (pill && pill.textContent === 'Audio')) {
+    if (typeof initAudio === 'function') initAudio();
+    audioMuted = false;
+  } else {
+    audioMuted = !audioMuted;
+  }
+  const targetGain = audioMuted ? 0 : ((typeof masterVolLevel !== 'undefined') ? (masterVolLevel / 100) * 0.95 : 0.665);
+  if (typeof masterGain !== 'undefined' && masterGain && masterGain.gain) {
+    if (typeof masterGain.gain.setValueAtTime === 'function' && typeof audioCtx !== 'undefined' && audioCtx) {
+      masterGain.gain.setValueAtTime(targetGain, audioCtx.currentTime);
+    }
+    masterGain.gain.value = targetGain;
+  }
+  updateAudioPill();
+}
 function updateAudioPill() {
   const pill = document.getElementById('audioStatusPill');
   if (!pill) return;
   const armed = typeof audioCtx !== 'undefined' && audioCtx && audioCtx.state === 'running';
-  pill.textContent = armed ? '🔊 AUDIO ON' : '🔇 ARM AUDIO';
-  pill.style.borderColor = armed ? '#00ff66' : '#354656';
-  pill.style.color = armed ? '#00ff66' : '#9bb0ba';
+  if (armed && !audioMuted) {
+    pill.textContent = 'Audio On';
+    pill.style.borderColor = 'rgba(170, 228, 200, 0.35)';
+    pill.style.color = '#aae4c8';
+    pill.setAttribute('aria-pressed', 'true');
+  } else if (armed && audioMuted) {
+    pill.textContent = 'Muted';
+    pill.style.borderColor = 'rgba(255, 255, 255, 0.12)';
+    pill.style.color = '#6f8086';
+    pill.setAttribute('aria-pressed', 'false');
+  } else {
+    pill.textContent = 'Audio';
+    pill.style.borderColor = 'transparent';
+    pill.style.color = '#6f8086';
+    pill.setAttribute('aria-pressed', 'false');
+  }
 }
 window.addEventListener('pointerdown', () => setTimeout(updateAudioPill, 60), { passive: true });
 function blurActiveControl() {

@@ -7,19 +7,19 @@
 <title>ARCADE RAT v1.0 · M-VAVE FM-1 Custom Firmware</title>
 <style>
   :root {
-    --bg: #0c1014;
-    --card: #131920;
-    --border: #26333d;
+    --bg: #090c10;
+    --card: #0f141a;
+    --border: rgba(255, 255, 255, 0.08);
     --accent: #aae4c8;
-    --neon: #00ff66;
-    --cyan: #00e5ff;
-    --text: #e6eef2;
-    --muted: #8ea3ae;
+    --neon: #aae4c8;
+    --cyan: #e6c67e;
+    --text: #edf3f5;
+    --muted: #7b8c91;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: radial-gradient(circle at top, #17222b 0%, var(--bg) 65%);
+    background: var(--bg);
     color: var(--text);
     min-height: 100vh;
     display: flex;
@@ -32,31 +32,31 @@
     width: 100%;
     background: var(--card);
     border: 1px solid var(--border);
-    border-radius: 16px;
+    border-radius: 14px;
     padding: 28px 32px;
-    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
+    box-shadow: none;
   }
   .badge {
     display: inline-block;
-    font-size: 0.72rem;
-    font-weight: 800;
-    letter-spacing: 1px;
-    color: var(--neon);
-    background: rgba(0, 255, 102, 0.1);
-    border: 1px solid rgba(0, 255, 102, 0.35);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    color: var(--accent);
+    background: rgba(170, 228, 200, 0.08);
+    border: 1px solid rgba(170, 228, 200, 0.25);
     padding: 4px 10px;
     border-radius: 999px;
     margin-bottom: 12px;
   }
   h1 {
-    font-size: 1.9rem;
+    font-size: 1.75rem;
     font-weight: 900;
     letter-spacing: 0.5px;
     margin-bottom: 8px;
   }
   p.lead {
     color: var(--muted);
-    font-size: 0.96rem;
+    font-size: 0.92rem;
     line-height: 1.5;
     margin-bottom: 22px;
   }
@@ -74,26 +74,28 @@
     padding: 14px 16px;
     border-radius: 10px;
     border: 1px solid var(--border);
-    background: #18212a;
+    background: transparent;
     color: var(--text);
-    transition: transform 0.12s ease, border-color 0.12s ease;
+    transition: background 0.18s ease, border-color 0.18s ease;
   }
-  a.btn:hover { transform: translateY(-2px); border-color: var(--cyan); }
-  a.btn.primary { border-color: var(--neon); background: rgba(0, 255, 102, 0.08); }
-  a.btn strong { font-size: 0.95rem; }
+  a.btn:hover { background: #151c24; border-color: rgba(255, 255, 255, 0.2); }
+  a.btn.primary { border-color: #e6c67e; background: #e6c67e; color: #11151b; }
+  a.btn.primary:hover { background: #f0d79a; border-color: #f0d79a; }
+  a.btn.primary span { color: #3a404a; }
+  a.btn strong { font-size: 0.92rem; }
   a.btn span { font-size: 0.76rem; color: var(--muted); }
   .meta {
-    background: #0d1217;
-    border: 1px solid #1f2a33;
+    background: #0b0f14;
+    border: 1px solid var(--border);
     border-radius: 10px;
     padding: 14px 16px;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 0.78rem;
-    color: var(--accent);
+    font-size: 0.76rem;
+    color: var(--muted);
     line-height: 1.65;
     word-break: break-all;
   }
-  .meta a { color: var(--cyan); }
+  .meta a { color: var(--accent); }
 </style>
 </head>
 <body>
@@ -102,34 +104,34 @@
     <h1>ARCADE RAT v1.0</h1>
     <p class="lead">
       Bare-metal Z80 Pac-Man arcade core &amp; 3-voice Namco WSG synthesizer compiled for JieLi AC791N (M-VAVE FM-1),
-      alongside the 8-game / 5-chip WebAudio studio simulator and 93-game profile configurator.
+      alongside the 8-game / 5-chip WebAudio studio simulator and 8-game verified profile configurator.
     </p>
-    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:10px; margin-bottom:20px; font-size:0.78rem; color:#cdd9df;">
-      <div style="background:#0f161d; border:1px solid #22303c; border-radius:10px; padding:11px 13px;">
-        <strong style="color:#00e5ff;">1. Preview in Browser</strong><br>
-        <span style="color:#8ea3ae;">Test all 8 arcade cores, 5 synths &amp; tracker in the Web Simulator.</span>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:10px; margin-bottom:20px; font-size:0.78rem; color:#a8b7bc;">
+      <div style="background:#151c24; border:1px solid rgba(255,255,255,0.06); border-radius:10px; padding:11px 13px;">
+        <strong style="color:#edf3f5;">1. Preview in Browser</strong><br>
+        <span style="color:#7b8c91;">Test all 8 verified arcade cores, 5 synths &amp; tracker in the Web Simulator.</span>
       </div>
-      <div style="background:#0f161d; border:1px solid #22303c; border-radius:10px; padding:11px 13px;">
-        <strong style="color:#00ff66;">2. Download .FWSC</strong><br>
-        <span style="color:#8ea3ae;">Grab the precompiled Rev 1 &amp; Rev 2 Pac-Man + WSG binary.</span>
+      <div style="background:#151c24; border:1px solid rgba(255,255,255,0.06); border-radius:10px; padding:11px 13px;">
+        <strong style="color:#edf3f5;">2. Download .FWSC</strong><br>
+        <span style="color:#7b8c91;">Grab the precompiled Rev 1 &amp; Rev 2 Pac-Man + WSG binary.</span>
       </div>
-      <div style="background:#0f161d; border:1px solid #22303c; border-radius:10px; padding:11px 13px;">
-        <strong style="color:#aae4c8;">3. Flash via USB-C</strong><br>
-        <span style="color:#8ea3ae;">Run <code>m-flasher</code>, <code>FM1 Update</code>, or <code>M-UPGRADE</code>.</span>
+      <div style="background:#151c24; border:1px solid rgba(255,255,255,0.06); border-radius:10px; padding:11px 13px;">
+        <strong style="color:#edf3f5;">3. Flash via USB-C</strong><br>
+        <span style="color:#7b8c91;">Run <code>m-flasher</code>, <code>FM1 Update</code>, or <code>M-UPGRADE</code>.</span>
       </div>
     </div>
     <div class="actions">
-      <a class="btn primary" href="arcade_rat_fm1.fwsc" download="arcade_rat_fm1.fwsc">
+      <a class="btn primary" href="web/fm1_pacman_preview.html">
+        <strong>Launch Web Simulator ↗</strong>
+        <span>8 Verified Arcade Engines · 5 Synths · Tracker</span>
+      </a>
+      <a class="btn" href="arcade_rat_fm1.fwsc" download="arcade_rat_fm1.fwsc">
         <strong>Download Firmware (.fwsc)</strong>
         <span>arcade_rat_fm1.fwsc · 479,796 bytes</span>
       </a>
-      <a class="btn" href="web/fm1_pacman_preview.html">
-        <strong>Launch Web Simulator</strong>
-        <span>8 Arcade Engines · 5 Synths · Tracker · Speech</span>
-      </a>
       <a class="btn" href="web/configurator.html">
         <strong>Open Firmware Configurator</strong>
-        <span>93-Game Catalog &amp; Key Mapping</span>
+        <span>8 Verified Games &amp; Key Mapping</span>
       </a>
     </div>
     <div class="meta">
@@ -143,7 +145,7 @@
           <a href="firmware/build_report.json">firmware/build_report.json</a> ·
           <a href="https://github.com/jonludwig1234/stack-trace-arcade-rat-fm1">GitHub Repo</a>
         </span>
-        <button onclick="navigator.clipboard&&navigator.clipboard.writeText('m-flasher flash arcade_rat_fm1.fwsc');this.textContent='✓ Copied!';setTimeout(()=>this.textContent='📋 Copy m-flasher command',1800);" style="background:#16202a; border:1px solid #2b3a48; color:#aae4c8; padding:4px 10px; border-radius:6px; font-size:0.72rem; font-weight:700; cursor:pointer;">📋 Copy m-flasher command</button>
+        <button onclick="navigator.clipboard&&navigator.clipboard.writeText('m-flasher flash arcade_rat_fm1.fwsc');this.textContent='Copied!';setTimeout(()=>this.textContent='Copy m-flasher command',1800);" style="background:transparent; border:1px solid rgba(255,255,255,0.12); color:#a8b7bc; padding:4px 10px; border-radius:6px; font-size:0.72rem; font-weight:600; cursor:pointer;">Copy m-flasher command</button>
       </div>
     </div>
   </main>
