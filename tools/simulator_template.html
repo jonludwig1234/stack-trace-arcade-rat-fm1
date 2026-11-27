@@ -11962,6 +11962,12 @@ window.addEventListener('keydown', (e) => {
       e.preventDefault();
       return;
     }
+    const bez = document.getElementById('screenBezel');
+    if (bez && bez.classList.contains('zoomed')) {
+      toggleScreenZoom();
+      e.preventDefault();
+      return;
+    }
   }
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   initAudio();
