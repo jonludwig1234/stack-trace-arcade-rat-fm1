@@ -1742,7 +1742,7 @@
       <div style="flex:1;">
         <div style="font-size:0.62rem; color:#aae4c8; font-weight:800; font-family:var(--font-mono); letter-spacing:1.5px;">OFFICIAL ALBUM RELEASE · STACK TRACE_</div>
         <div style="font-size:0.88rem; font-weight:900; color:#f5cd79; letter-spacing:0.8px;">CHIPTUNES YOU DIDN'T KNOW YOU NEEDED TO HEAR</div>
-        <div style="font-size:0.62rem; color:#8fa59b; font-family:var(--font-mono); margin-top:2px;">4 Multi-Voice Retro Symphonies · 15 Hardware Chiptune Channels · Z80/POKEY/AY-3-8910</div>
+        <div style="font-size:0.62rem; color:#8fa59b; font-family:var(--font-mono); margin-top:2px;">13 Multi-Voice Retro & Arcade Rat MIDI Demos · 15 Hardware Chiptune Channels · Z80/POKEY/AY-3-8910/6-Op FM</div>
       </div>
       <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
         <a href="https://distrokid.com/hyperfollow/stacktrace1/chiptunes-you-didnt-know-you-needed-to-hear" target="_blank" rel="noopener noreferrer" id="btnDistroKidAlbum" class="synth-opt-btn btn-primary" style="text-decoration:none; display:inline-flex; align-items:center; gap:5px;" onclick="this.blur()" title="Stream / Follow 'Chiptunes You Didn't Know You Needed to Hear' on DistroKid HyperFollow">Play Now! ↗</a>
@@ -1769,6 +1769,13 @@
             <span class="juke-status" id="jukeBpm">BPM: <b>128</b></span>
             <span class="juke-status" id="jukeTracks">TRACKS: <b>3</b></span>
           </div>
+        </div>
+      </div>
+      <div class="synth-row" id="jukeMediaBar" style="display:none; align-items:center;">
+        <span class="synth-label">WET MASTER:</span>
+        <div style="flex:1; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <audio id="jukeMp3Player" controls preload="metadata" aria-label="Mastered wet MP3 demo player" style="height:32px; max-width:340px; flex:1 1 220px;"></audio>
+          <a id="jukeMidiDownload" class="synth-opt-btn" href="#" download aria-label="Download MIDI file" style="text-decoration:none; display:inline-flex; align-items:center;">Download .MID</a>
         </div>
       </div>
     </div>
@@ -4921,16 +4928,40 @@ function selectDemoSong(idx) {
   if (typeof currentDemoIdx !== 'undefined') currentDemoIdx = safeIdx;
   document.querySelectorAll('.song-pill').forEach((p, i) => p.classList.toggle('active', i === safeIdx));
   document.querySelectorAll('#shelfSongPills .synth-chip-btn').forEach((p, i) => p.classList.toggle('active', i === safeIdx));
+  const mp3El = document.getElementById('jukeMp3Player');
+  if (mp3El && typeof mp3El.pause === 'function' && !mp3El.paused) mp3El.pause();
   demoPlayer.step = 0;
   updateJukeboxUI();
 }
 
 function updateJukeboxUI() {
   const song = DEMO_SONGS[demoPlayer.currentSongIdx] || DEMO_SONGS[0];
-  document.getElementById('jukeBpm').innerHTML = `BPM: <b>${song.bpm}</b>`;
-  document.getElementById('jukeTracks').innerHTML = `TRACKS: <b>${song.tracks.length}</b>`;
-  document.getElementById('jukeStep').innerHTML = `STEP: <b>${String(demoPlayer.step + 1).padStart(2, '0')}/64</b>`;
-  document.getElementById('engineStatus').innerHTML = `DEMO: <b>${song.title}</b> (${song.synth})`;
+  const elStep = document.getElementById('jukeStep');
+  const elBpm = document.getElementById('jukeBpm');
+  const elTrk = document.getElementById('jukeTracks');
+  const elEng = document.getElementById('engineStatus');
+  if (elStep) elStep.innerHTML = `STEP: <b>${String(demoPlayer.step + 1).padStart(2, '0')}/64</b>`;
+  if (elBpm) elBpm.innerHTML = `BPM: <b>${song.bpm}</b>`;
+  if (elTrk) elTrk.innerHTML = `TRACKS: <b>${song.tracks.length}</b>`;
+  if (elEng) elEng.innerHTML = `DEMO: <b>${song.title}</b> (${song.synth})`;
+
+  const mediaBar = document.getElementById('jukeMediaBar');
+  const mp3El = document.getElementById('jukeMp3Player');
+  const midEl = document.getElementById('jukeMidiDownload');
+  if (mediaBar && mediaBar.style) {
+    mediaBar.style.display = (song && song.mp3Url) ? 'flex' : 'none';
+  }
+  if (mp3El && song && song.mp3Url && typeof mp3El.getAttribute === 'function') {
+    if (mp3El.getAttribute('data-song-id') !== song.id) {
+      mp3El.src = song.mp3Url;
+      mp3El.setAttribute('data-song-id', song.id);
+      mp3El.onplay = () => { if (demoPlayer.playing) pauseDemoSong(); };
+    }
+  }
+  if (midEl && song && song.midiUrl) {
+    midEl.href = song.midiUrl;
+    midEl.download = `${song.id}.mid`;
+  }
 }
 
 function playDemoSong(songIdx) {
@@ -4938,6 +4969,8 @@ function playDemoSong(songIdx) {
   if (songIdx !== undefined && typeof selectDemoSong === 'function') {
     selectDemoSong(songIdx);
   }
+  const mp3El = document.getElementById('jukeMp3Player');
+  if (mp3El && typeof mp3El.pause === 'function' && !mp3El.paused) mp3El.pause();
   if (demoPlayer.playing) return;
   demoPlayer.playing = true;
   document.getElementById('btnJukePlay').textContent = '⏸ PAUSE';
@@ -5002,16 +5035,27 @@ function playTrackNote(chipType, trkIdx, note, vol, inst, fx, dur, startTime) {
   const normalizedVol = (vol / 15.0) * 0.45;
 
   if (fx === 1) {
-    // Noise / Percussion
-    const noise = audioCtx.createBufferSource();
-    noise.buffer = noiseBuffer;
-    const flt = audioCtx.createBiquadFilter();
-    flt.type = note > 40 ? 'bandpass' : 'lowpass';
-    flt.frequency.setValueAtTime(note > 40 ? 4500 : 250, startTime);
-    gainNode.gain.setValueAtTime(normalizedVol, startTime);
-    gainNode.gain.exponentialRampToValueAtTime(0.001, startTime + Math.min(dur, 0.15));
-    noise.connect(flt); flt.connect(gainNode); gainNode.connect(filterNode);
-    noise.start(startTime); noise.stop(startTime + Math.min(dur, 0.16));
+    // Hardware Percussion (Kick <=36, Snare/Rim 37-40, Hi-Hat >40)
+    if (note <= 36) {
+      const osc = audioCtx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(155, startTime);
+      osc.frequency.exponentialRampToValueAtTime(48, startTime + 0.09);
+      gainNode.gain.setValueAtTime(normalizedVol * 1.15, startTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.001, startTime + Math.min(dur, 0.18));
+      osc.connect(gainNode); gainNode.connect(filterNode);
+      osc.start(startTime); osc.stop(startTime + Math.min(dur, 0.19));
+    } else {
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = noiseBuffer;
+      const flt = audioCtx.createBiquadFilter();
+      flt.type = note <= 40 ? 'bandpass' : 'highpass';
+      flt.frequency.setValueAtTime(note <= 40 ? 2200 : 5200, startTime);
+      gainNode.gain.setValueAtTime(normalizedVol * (note <= 40 ? 0.9 : 0.65), startTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.001, startTime + Math.min(dur, note <= 40 ? 0.14 : 0.07));
+      noise.connect(flt); flt.connect(gainNode); gainNode.connect(filterNode);
+      noise.start(startTime); noise.stop(startTime + Math.min(dur, 0.16));
+    }
   } else if (fx === 2) {
     // Laser / SFX sweep
     const osc = audioCtx.createOscillator();
@@ -5022,6 +5066,23 @@ function playTrackNote(chipType, trkIdx, note, vol, inst, fx, dur, startTime) {
     gainNode.gain.exponentialRampToValueAtTime(0.001, startTime + Math.min(dur, 0.25));
     osc.connect(gainNode); gainNode.connect(filterNode);
     osc.start(startTime); osc.stop(startTime + Math.min(dur, 0.26));
+  } else if (chipType === 'fm') {
+    // M-VAVE FM-1 6-Op style 2-Op FM Carrier + Modulator
+    const car = audioCtx.createOscillator();
+    const mod = audioCtx.createOscillator();
+    const modGain = audioCtx.createGain();
+    car.type = 'sine';
+    mod.type = 'sine';
+    car.frequency.setValueAtTime(freq, startTime);
+    mod.frequency.setValueAtTime(freq * (trkIdx === 1 ? 1 : 2), startTime);
+    modGain.gain.setValueAtTime(freq * 2.1, startTime);
+    modGain.gain.exponentialRampToValueAtTime(freq * 0.25, startTime + dur * 0.85);
+    gainNode.gain.setValueAtTime(normalizedVol, startTime);
+    gainNode.gain.exponentialRampToValueAtTime(0.001, startTime + dur * 0.95);
+    mod.connect(modGain); modGain.connect(car.frequency);
+    car.connect(gainNode); gainNode.connect(filterNode);
+    mod.start(startTime); car.start(startTime);
+    mod.stop(startTime + dur); car.stop(startTime + dur);
   } else {
     // Tonal note
     const osc = audioCtx.createOscillator();
@@ -13070,8 +13131,9 @@ function populateShelfSongPills() {
     DEMO_SONGS.forEach((song, idx) => {
       const btn = document.createElement('button');
       btn.className = 'synth-chip-btn' + (idx === (demoPlayer ? demoPlayer.currentSongIdx : 0) ? ' active' : '');
-      const icons = ['🟡', '🌌', '🌀', '🦍'];
-      btn.innerHTML = `${icons[idx % icons.length]} <b>${song.title}</b> (${song.bpm} BPM)`;
+      const icons = ['🟡', '🌌', '🌀', '🦍', '🐸'];
+      const icon = idx < icons.length ? icons[idx] : '🎹';
+      btn.innerHTML = `${icon} <b>${song.title}</b> (${song.bpm} BPM)`;
       btn.onclick = () => {
         selectDemoSong(idx);
         playDemoSong();

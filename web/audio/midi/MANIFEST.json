@@ -1,0 +1,95 @@
+{
+  "generated": "demos_v7/v8",
+  "tpq": 480,
+  "note": "GM drum bank 127 on the percussion voice; programs and octaves set per part; voices fill each synth",
+  "projects": [
+    {
+      "id": "01_error_404",
+      "title": "ERROR 404",
+      "synth": "AY-3-8910 x5",
+      "voices": 15,
+      "bpm": 174,
+      "duration": 174.4,
+      "midi": "01_error_404.mid",
+      "tracker": "01_error_404.json",
+      "noteCount": 3517
+    },
+    {
+      "id": "08_off_by_one",
+      "title": "OFF BY ONE",
+      "synth": "AY-3-8910 x5",
+      "voices": 15,
+      "bpm": 172,
+      "duration": 140.5,
+      "midi": "08_off_by_one.mid",
+      "tracker": "08_off_by_one.json",
+      "noteCount": 3678
+    },
+    {
+      "id": "02_null_pointer_exception",
+      "title": "NULL POINTER EXCEPTION",
+      "synth": "AY-3-8910 x5",
+      "voices": 15,
+      "bpm": 128,
+      "duration": 182.4,
+      "midi": "02_null_pointer_exception.mid",
+      "tracker": "02_null_pointer_exception.json",
+      "noteCount": 3712
+    },
+    {
+      "id": "03_dead_code",
+      "title": "DEAD CODE",
+      "synth": "Atari POKEY 4-voice",
+      "voices": 4,
+      "bpm": 137,
+      "duration": 168.1,
+      "midi": "03_dead_code.mid",
+      "tracker": "03_dead_code.json",
+      "noteCount": 2195
+    },
+    {
+      "id": "04_refactoring",
+      "title": "REFACTORING",
+      "synth": "6-op FM (6 voices)",
+      "voices": 6,
+      "bpm": 160,
+      "duration": 196.4,
+      "midi": "04_refactoring.mid",
+      "tracker": "04_refactoring.json",
+      "noteCount": 3104
+    },
+    {
+      "id": "05_concurrent_modification_exception",
+      "title": "CONCURRENT MODIFICATION EXCEPTION",
+      "synth": "Atari POKEY 4-voice",
+      "voices": 4,
+      "bpm": 75,
+      "duration": 134.5,
+      "midi": "05_concurrent_modification_exception.mid",
+      "tracker": "05_concurrent_modification_exception.json",
+      "noteCount": 737
+    },
+    {
+      "id": "06_arcade_rat",
+      "title": "ARCADE RAT",
+      "synth": "AY-3-8910 x5",
+      "voices": 15,
+      "bpm": 130,
+      "duration": 352.5,
+      "midi": "06_arcade_rat.mid",
+      "tracker": "06_arcade_rat.json",
+      "noteCount": 11686
+    },
+    {
+      "id": "07_atari",
+      "title": "ATARI",
+      "synth": "Atari POKEY 4-voice",
+      "voices": 4,
+      "bpm": 135,
+      "duration": 251.5,
+      "midi": "07_atari.mid",
+      "tracker": "07_atari.json",
+      "noteCount": 3906
+    }
+  ]
+}
