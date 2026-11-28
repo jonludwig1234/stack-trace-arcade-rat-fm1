@@ -628,4 +628,22 @@ function main() {
   }
 }
 
-main();
+if (require.main === module) {
+  main();
+} else {
+  module.exports = {
+    SR,
+    m2f,
+    clamp,
+    panG,
+    rand,
+    parseMidi,
+    addTonalVoice,
+    addDrumHit,
+    applyStereoChorus,
+    applyPingPongDelay,
+    applyFreeverb,
+    writeWav24,
+    classifyTrack,
+  };
+}
