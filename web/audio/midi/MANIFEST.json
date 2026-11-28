@@ -90,6 +90,18 @@
       "midi": "07_atari.mid",
       "tracker": "07_atari.json",
       "noteCount": 3906
+    },
+    {
+      "id": "09_silicon_overture",
+      "title": "SILICON OVERTURE",
+      "synth": "FM-1 6-Op + Arcade",
+      "voices": 6,
+      "bpm": 142,
+      "duration": 135.2,
+      "midi": "09_silicon_overture.mid",
+      "tracker": "09_silicon_overture.json",
+      "noteCount": 3443,
+      "sections": 10
     }
   ]
 }

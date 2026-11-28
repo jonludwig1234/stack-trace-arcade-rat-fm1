@@ -41,10 +41,21 @@ def run(cmd: list[str]) -> str:
 
 
 def main() -> None:
+    import sys
+
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     manifest = json.loads((MIDI_DIR / "MANIFEST.json").read_text(encoding="utf-8"))
-    projects = sorted(manifest["projects"], key=lambda p: p["id"])
-    verified = []
+    target_ids = set(sys.argv[1:])
+    all_projects = sorted(manifest["projects"], key=lambda p: p["id"])
+    projects = [p for p in all_projects if not target_ids or p["id"] in target_ids]
+    out_manifest = OUT_DIR / "MANIFEST.json"
+    existing_by_id = {}
+    if out_manifest.exists():
+        try:
+            for item in json.loads(out_manifest.read_text(encoding="utf-8")).get("demos", []):
+                existing_by_id[item["id"]] = item
+        except Exception:
+            existing_by_id = {}
 
     for idx, proj in enumerate(projects, 1):
         sid = proj["id"]
@@ -135,12 +146,13 @@ def main() -> None:
             "lufs": round(lufs, 2),
             "peak_dbfs": round(peak, 2),
         }
-        verified.append(entry)
+        existing_by_id[sid] = entry
         print(
             f"✓ Mastered {out_mp3.name:<44} | {dur:6.2f}s | {lufs:6.2f} LUFS | peak {peak:5.2f} dBFS | {out_mp3.stat().st_size} B"
         )
 
-    (OUT_DIR / "MANIFEST.json").write_text(json.dumps({"demos": verified}, indent=2) + "\n", encoding="utf-8")
+    verified = [existing_by_id[k] for k in sorted(existing_by_id)]
+    out_manifest.write_text(json.dumps({"demos": verified}, indent=2) + "\n", encoding="utf-8")
     print(f"\n>>> ALL {len(verified)} WET MP3 DEMOS MASTERED & VERIFIED IN {OUT_DIR} <<<")
 
 

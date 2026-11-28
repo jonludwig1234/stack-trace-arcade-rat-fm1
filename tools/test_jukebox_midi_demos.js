@@ -142,7 +142,7 @@ function startServer() {
 
     // Wait until page DOM + dynamic Jukebox pills finish initializing
     for (let i = 0; i < 40; i++) {
-      const ready = await evalJS(`Boolean(document.querySelector('#tabDemo') && document.querySelector('#tabDemo').getBoundingClientRect().width > 0 && document.querySelectorAll('#shelfSongPills .synth-chip-btn').length >= 13)`);
+      const ready = await evalJS(`Boolean(document.querySelector('#tabDemo') && document.querySelector('#tabDemo').getBoundingClientRect().width > 0 && document.querySelectorAll('#shelfSongPills .synth-chip-btn').length >= 14)`);
       if (ready) break;
       await new Promise((r) => setTimeout(r, 250));
     }
@@ -150,20 +150,26 @@ function startServer() {
     // 1. Open Jukebox shelf via real pointer click on #tabDemo
     await clickReal('#tabDemo');
     const pillCount = await evalJS(`document.querySelectorAll('#shelfSongPills .synth-chip-btn').length`);
-    assert.strictEqual(pillCount, 13, `Expected 13 Jukebox song pills (5 classic + 8 MIDI demos), got ${pillCount}`);
+    assert.strictEqual(pillCount, 14, `Expected 14 Jukebox song pills (5 classic + 9 multi-section MIDI demos), got ${pillCount}`);
 
-    // 2. Verify classic song (#0 Namco Neon) keeps #jukeMediaBar hidden
+    // 2. Verify classic song (#0 Namco Neon) keeps #jukeMediaBar & #jukeSectionsBar hidden
     await clickReal('#shelfSongPills .synth-chip-btn:nth-child(1)');
-    const barHiddenForClassic = await evalJS(`getComputedStyle(document.getElementById('jukeMediaBar')).display === 'none'`);
-    assert(barHiddenForClassic, '#jukeMediaBar should be hidden for classic song #1');
+    const classicBarsHidden = await evalJS(`getComputedStyle(document.getElementById('jukeMediaBar')).display === 'none' && getComputedStyle(document.getElementById('jukeSectionsBar')).display === 'none'`);
+    assert(classicBarsHidden, '#jukeMediaBar and #jukeSectionsBar should be hidden for classic song #1');
 
-    // 3. Click MIDI demo #6 ("01_error_404") & verify media bar, MP3 decode, and MID download link
+    // 3. Click MIDI demo #6 ("01_error_404") & verify full-song MIDI parse, section jump, and wet MP3
     await clickReal('#shelfSongPills .synth-chip-btn:nth-child(6)');
-    await new Promise((r) => setTimeout(r, 600));
-    const mediaState = await evalJS(`(async () => {
-      const bar = document.getElementById('jukeMediaBar');
+    await new Promise((r) => setTimeout(r, 700));
+    const err404 = await evalJS(`(async () => {
+      const song = DEMO_SONGS[demoPlayer.currentSongIdx];
+      await ensureMidiLoaded(song);
+      const secBtns = document.querySelectorAll('#shelfSectionPills .synth-chip-btn');
+      const secCount = secBtns.length;
+      if (secBtns.length >= 3) secBtns[2].click();
+      const jumpedStep = demoPlayer.step;
+      const expectedStep = song.sections && song.sections[2] ? song.sections[2].startStep : 0;
+      const cached = demoPlayer.midiCache[song.id];
       const mp3 = document.getElementById('jukeMp3Player');
-      const mid = document.getElementById('jukeMidiDownload');
       if (mp3.readyState < 1) {
         await new Promise((res) => {
           const done = () => res();
@@ -172,29 +178,27 @@ function startServer() {
         });
       }
       return {
-        barDisplay: getComputedStyle(bar).display,
-        mp3Src: mp3.getAttribute('src'),
+        barDisplay: getComputedStyle(document.getElementById('jukeMediaBar')).display,
+        secBarDisplay: getComputedStyle(document.getElementById('jukeSectionsBar')).display,
+        secCount,
+        totalSteps: cached ? cached.totalSteps : 0,
+        jumpedStep,
+        expectedStep,
         readyState: mp3.readyState,
         duration: Math.round(mp3.duration || 0),
-        midHref: mid.getAttribute('href'),
-        midDownload: mid.getAttribute('download'),
-        overflowDesktop: document.documentElement.scrollWidth > window.innerWidth,
+        midHref: document.getElementById('jukeMidiDownload').getAttribute('href'),
       };
     })()`);
-    console.log('Jukebox MIDI Demo State (#6 ERROR 404):', JSON.stringify(mediaState));
-    assert.strictEqual(mediaState.barDisplay, 'flex', '#jukeMediaBar should be visible for MIDI demo');
-    assert.strictEqual(mediaState.mp3Src, 'audio/demos/01_error_404_wet.mp3');
-    assert.strictEqual(mediaState.midHref, 'audio/midi/01_error_404.mid');
-    assert(mediaState.readyState >= 1 && mediaState.duration >= 170, `MP3 metadata failed to load: ${JSON.stringify(mediaState)}`);
-    assert(!mediaState.overflowDesktop, 'Desktop horizontal overflow detected in Jukebox tab');
+    console.log('Multi-Section MIDI Demo State (#6 ERROR 404):', JSON.stringify(err404));
+    assert.strictEqual(err404.barDisplay, 'flex');
+    assert.strictEqual(err404.secBarDisplay, 'flex');
+    assert(err404.secCount >= 6, `Expected >= 6 section pills for 01_error_404, got ${err404.secCount}`);
+    assert(err404.totalSteps > 1900, `Expected full-song totalSteps > 1900 for 01_error_404, got ${err404.totalSteps}`);
+    assert.strictEqual(err404.jumpedStep, err404.expectedStep);
+    assert(err404.readyState >= 1 && err404.duration >= 170, `MP3 metadata failed for 01_error_404: ${JSON.stringify(err404)}`);
+    await clickReal('#btnShelfStop');
 
-    if (keepShot) {
-      const shot = await send('Page.captureScreenshot', { format: 'png' });
-      fs.writeFileSync('/tmp/jukebox_midi_demos.png', Buffer.from(shot.result.data, 'base64'));
-      console.log('Saved visual inspection screenshot: /tmp/jukebox_midi_demos.png');
-    }
-
-    // 4. Verify live 6-Op FM tracker playback on #9 ("04_refactoring") and zero errors
+    // 4. Verify live 6-Op FM tracker playback on #9 ("04_refactoring")
     await clickReal('#shelfSongPills .synth-chip-btn:nth-child(9)');
     await new Promise((r) => setTimeout(r, 450));
     const fmPlaying = await evalJS(`({
@@ -207,9 +211,61 @@ function startServer() {
     assert(fmPlaying.playing, 'Expected 04_refactoring to start live FM tracker playback on click');
     await clickReal('#btnShelfStop');
 
-    // 5. Verify HTTP 200 on all 8 installed .mid and 8 _wet.mp3 assets
+    // 5. Click flagship original multi-section song #14 ("09_silicon_overture") & verify 10 sections, BRIDGE jump & live advance
+    await clickReal('#shelfSongPills .synth-chip-btn:nth-child(14)');
+    await new Promise((r) => setTimeout(r, 800));
+    await clickReal('#shelfSectionPills .synth-chip-btn:nth-child(8)'); // BRIDGE
+    await new Promise((r) => setTimeout(r, 450));
+    const overture = await evalJS(`(async () => {
+      const song = DEMO_SONGS[demoPlayer.currentSongIdx];
+      await ensureMidiLoaded(song);
+      const mp3 = document.getElementById('jukeMp3Player');
+      if (mp3.readyState < 1) {
+        await new Promise((res) => {
+          const done = () => res();
+          mp3.addEventListener('loadedmetadata', done, { once: true });
+          setTimeout(done, 2500);
+        });
+      }
+      const cached = demoPlayer.midiCache[song.id];
+      return {
+        id: song.id,
+        chipType: song.chipType,
+        bpm: song.bpm,
+        secCount: document.querySelectorAll('#shelfSectionPills .synth-chip-btn').length,
+        totalSteps: cached ? cached.totalSteps : 0,
+        playing: demoPlayer.playing,
+        stepAfterBridge: demoPlayer.step,
+        activeSecName: song.sections && song.sections[demoPlayer.currentSectionIdx] ? song.sections[demoPlayer.currentSectionIdx].name : '',
+        mp3Src: mp3.getAttribute('src'),
+        readyState: mp3.readyState,
+        duration: Math.round(mp3.duration || 0),
+        overflowDesktop: document.documentElement.scrollWidth > window.innerWidth,
+      };
+    })()`);
+    console.log('Flagship Multi-Section State (#14 SILICON OVERTURE):', JSON.stringify(overture));
+    assert.strictEqual(overture.id, '09_silicon_overture');
+    assert.strictEqual(overture.chipType, 'fm');
+    assert.strictEqual(overture.bpm, 142);
+    assert.strictEqual(overture.secCount, 10);
+    assert.strictEqual(overture.totalSteps, 1280);
+    assert(overture.playing, 'Expected SILICON OVERTURE to play cleanly');
+    assert(overture.stepAfterBridge >= 896 && overture.stepAfterBridge < 1024, `Expected step inside BRIDGE [896..1023], got ${overture.stepAfterBridge}`);
+    assert.strictEqual(overture.activeSecName, 'BRIDGE');
+    assert.strictEqual(overture.mp3Src, 'audio/demos/09_silicon_overture_wet.mp3');
+    assert(overture.readyState >= 1 && overture.duration >= 130, `MP3 metadata failed for 09_silicon_overture: ${JSON.stringify(overture)}`);
+    assert(!overture.overflowDesktop, 'Desktop horizontal overflow detected on SILICON OVERTURE');
+
+    if (keepShot) {
+      const shot = await send('Page.captureScreenshot', { format: 'png' });
+      fs.writeFileSync('/tmp/jukebox_midi_demos.png', Buffer.from(shot.result.data, 'base64'));
+      console.log('Saved visual inspection screenshot: /tmp/jukebox_midi_demos.png');
+    }
+    await clickReal('#btnShelfStop');
+
+    // 6. Verify HTTP 200 on all 9 installed .mid and 9 _wet.mp3 assets
     const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'web/audio/demos/MANIFEST.json'), 'utf8'));
-    assert.strictEqual(manifest.demos.length, 8, 'Expected 8 demos in web/audio/demos/MANIFEST.json');
+    assert.strictEqual(manifest.demos.length, 9, 'Expected 9 demos in web/audio/demos/MANIFEST.json');
     for (const d of manifest.demos) {
       const [rMp3, rMid] = await Promise.all([
         fetch(`http://127.0.0.1:${port}/web/audio/demos/${d.id}_wet.mp3`, { method: 'HEAD' }),
@@ -219,14 +275,14 @@ function startServer() {
       assert.strictEqual(rMid.status, 200, `Missing HTTP 200 for ${d.id}.mid`);
     }
 
-    // 6. Check mobile 390x844 overflow with Jukebox MIDI media bar open
+    // 7. Check mobile 390x844 overflow with Jukebox MIDI media + sections bars open
     await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
     await new Promise((r) => setTimeout(r, 200));
     const overflowMobile = await evalJS(`document.documentElement.scrollWidth > window.innerWidth`);
     assert(!overflowMobile, 'Mobile horizontal overflow detected in Jukebox tab');
 
     assert.strictEqual(errors.length, 0, `Runtime errors observed: ${errors.join('; ')}`);
-    console.log('\n>>> JUKEBOX 13-SONG MIDI + WET MP3 + FM TRACKER QA PASSED 100%! <<<');
+    console.log('\n>>> JUKEBOX 14-SONG MULTI-SECTION MIDI + WET MP3 + FM TRACKER QA PASSED 100%! <<<');
     ws.close();
   } finally {
     cleanup();

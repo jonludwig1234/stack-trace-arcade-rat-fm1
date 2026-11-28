@@ -2,6 +2,7 @@
  * Test runner for native M-VAVE FM-1 C firmware core & bridge.
  */
 #include "pac_core.h"
+#include "pac_demo_songs.h"
 #include "fm1_flash_hw.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -547,6 +548,60 @@ int main(void) {
         }
     }
     printf("   ✓ Dual-slot fallback, 50-cycle ping-pong & 500-iter WSG fuzz passed.\n");
+
+    /* 14. Multi-Section Demo Sequencer & Silicon Overture Arrangement */
+    printf("14. Testing Multi-Section Sequencer (SONG_SILICON_OVERTURE)...\n");
+    assert(SONG_COUNT == 5);
+    assert(g_demo_songs[SONG_SILICON_OVERTURE].order_length == 10);
+    assert(g_demo_songs[SONG_SILICON_OVERTURE].total_steps == 1280);
+    demo_player_t dp;
+    demo_player_init(&dp);
+    demo_player_select(&dp, SONG_SILICON_OVERTURE);
+    demo_player_play(&dp);
+    const char *expected_secs[10] = {
+        "INTRO", "VERSE", "PRE-CHORUS", "CHORUS", "VERSE",
+        "PRE-CHORUS", "CHORUS", "BRIDGE", "CHORUS", "OUTRO"
+    };
+    const uint16_t step_threshold = 900 / g_demo_songs[SONG_SILICON_OVERTURE].bpm;
+    assert(step_threshold == 6);
+    int non_empty_reads = 0;
+    for (int s = 0; s < 1280; s++) {
+        uint8_t exp_order = (uint8_t)(s / 128);
+        assert(dp.current_step == (uint16_t)s);
+        assert(dp.current_order_idx == exp_order);
+        assert(dp.section_step == (uint16_t)(s % 128));
+        const demo_section_t *sec = demo_player_current_section(&dp);
+        assert(sec != NULL && strcmp(sec->name, expected_secs[exp_order]) == 0);
+        tracker_step_t st;
+        if (demo_player_get_step(&dp, 0, &st) && st.note > 0 && st.volume > 0) {
+            non_empty_reads++;
+        }
+        for (uint16_t t = 0; t < step_threshold; t++) {
+            demo_player_tick(&dp);
+        }
+    }
+    assert(non_empty_reads > 150);
+    /* Loop wraps back to INTRO step 0 */
+    assert(dp.playing == true && dp.current_step == 0 && dp.current_order_idx == 0);
+
+    /* Non-loop halts cleanly at final step of OUTRO */
+    dp.loop = false;
+    demo_player_jump_section(&dp, 9);
+    assert(dp.current_step == 1152 && strcmp(demo_player_current_section(&dp)->name, "OUTRO") == 0);
+    for (int s = 0; s < 128; s++) {
+        for (uint16_t t = 0; t < step_threshold; t++) {
+            demo_player_tick(&dp);
+        }
+    }
+    assert(dp.playing == false && dp.current_step == 1279 && dp.current_order_idx == 9);
+
+    /* Section jump to BRIDGE (order 7 -> step 896) and bounds check on invalid index */
+    demo_player_jump_section(&dp, 7);
+    assert(dp.current_step == 896 && dp.current_order_idx == 7);
+    assert(strcmp(demo_player_current_section(&dp)->name, "BRIDGE") == 0);
+    demo_player_jump_section(&dp, 99);
+    assert(dp.current_step == 896 && dp.current_order_idx == 7);
+    printf("   ✓ Multi-section sequencer verified across all 10 sections (1280 steps), wrap, halt & jump.\n");
 
     printf("\n=========================================================================\n");
     printf(">>> ALL NATIVE C FIRMWARE UNIT TESTS PASSED 100%%! <<<\n");

@@ -119,6 +119,21 @@
       "size_bytes": 5747683,
       "lufs": -14.0,
       "peak_dbfs": -1.8
+    },
+    {
+      "id": "09_silicon_overture",
+      "title": "SILICON OVERTURE",
+      "synth": "FM-1 6-Op + Arcade",
+      "bpm": 142,
+      "mp3": "web/audio/demos/09_silicon_overture_wet.mp3",
+      "midi": "web/audio/midi/09_silicon_overture.mid",
+      "duration_s": 138.0,
+      "sample_rate": 48000,
+      "channels": 2,
+      "bitrate_kbps": 320,
+      "size_bytes": 5523049,
+      "lufs": -14.0,
+      "peak_dbfs": -2.8
     }
   ]
 }

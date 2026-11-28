@@ -1742,7 +1742,7 @@
       <div style="flex:1;">
         <div style="font-size:0.62rem; color:#aae4c8; font-weight:800; font-family:var(--font-mono); letter-spacing:1.5px;">OFFICIAL ALBUM RELEASE · STACK TRACE_</div>
         <div style="font-size:0.88rem; font-weight:900; color:#f5cd79; letter-spacing:0.8px;">CHIPTUNES YOU DIDN'T KNOW YOU NEEDED TO HEAR</div>
-        <div style="font-size:0.62rem; color:#8fa59b; font-family:var(--font-mono); margin-top:2px;">13 Multi-Voice Retro & Arcade Rat MIDI Demos · 15 Hardware Chiptune Channels · Z80/POKEY/AY-3-8910/6-Op FM</div>
+        <div style="font-size:0.62rem; color:#8fa59b; font-family:var(--font-mono); margin-top:2px;">14 Multi-Voice Retro & Multi-Section MIDI Demos · Full-Song SMF Sequencer · Z80/POKEY/AY-3-8910/6-Op FM</div>
       </div>
       <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
         <a href="https://distrokid.com/hyperfollow/stacktrace1/chiptunes-you-didnt-know-you-needed-to-hear" target="_blank" rel="noopener noreferrer" id="btnDistroKidAlbum" class="synth-opt-btn btn-primary" style="text-decoration:none; display:inline-flex; align-items:center; gap:5px;" onclick="this.blur()" title="Stream / Follow 'Chiptunes You Didn't Know You Needed to Hear' on DistroKid HyperFollow">Play Now! ↗</a>
@@ -1770,6 +1770,10 @@
             <span class="juke-status" id="jukeTracks">TRACKS: <b>3</b></span>
           </div>
         </div>
+      </div>
+      <div class="synth-row" id="jukeSectionsBar" style="display:none; align-items:center;">
+        <span class="synth-label">SECTIONS:</span>
+        <div class="synth-btn-group" id="shelfSectionPills" style="display:flex; gap:5px; flex-wrap:wrap; flex:1;"></div>
       </div>
       <div class="synth-row" id="jukeMediaBar" style="display:none; align-items:center;">
         <span class="synth-label">WET MASTER:</span>
@@ -4898,7 +4902,7 @@ function playArcadeSfx(name) {
 }
 
 // -------------------------------------------------------------------------
-// MULTI-ENGINE DEMO SONGS JUKEBOX ENGINE
+// MULTI-ENGINE DEMO SONGS JUKEBOX ENGINE (FULL MULTI-SECTION SMF SEQUENCER)
 // -------------------------------------------------------------------------
 const demoPlayer = {
   currentSongIdx: 0,
@@ -4906,19 +4910,217 @@ const demoPlayer = {
   step: 0,
   timer: null,
   activeVoices: [],
-  vuLevels: new Float32Array(15) // up to 15 channels
+  vuLevels: new Float32Array(15), // up to 15 channels
+  midiCache: {},
+  currentSectionIdx: 0,
+  loadingSongId: null
 };
+
+function getSongTotalSteps(song) {
+  if (!song) return 64;
+  const cached = song.id && demoPlayer.midiCache[song.id];
+  if (cached && cached.totalSteps > 0) return cached.totalSteps;
+  if (song.totalSteps > 0) return song.totalSteps;
+  return (song.tracks && song.tracks[0] && song.tracks[0].length) ? song.tracks[0].length : 64;
+}
+
+function getActiveSectionIndex(song, step) {
+  if (!song || !Array.isArray(song.sections) || song.sections.length === 0) return -1;
+  for (let i = 0; i < song.sections.length; i++) {
+    const sec = song.sections[i];
+    if (step >= sec.startStep && step < sec.endStep) return i;
+  }
+  return song.sections.length - 1;
+}
+
+function parseMidiToSteps(arrayBuffer, song) {
+  const bytes = new Uint8Array(arrayBuffer);
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  if (bytes.length < 14 || String.fromCharCode(bytes[0], bytes[1], bytes[2], bytes[3]) !== 'MThd') {
+    throw new Error('Invalid MIDI header');
+  }
+  const hdrLen = view.getUint32(4, false);
+  const numTracks = view.getUint16(10, false);
+  const tpq = view.getUint16(12, false) || 480;
+  const stepTicks = Math.max(1, tpq / 4);
+  let pos = 8 + hdrLen;
+  let tempoUs = Math.round(60000000 / Math.max(1, (song && song.bpm) || 128));
+  let maxTick = 0;
+  const stepEvents = {};
+  const nameToIdx = {};
+  if (song && Array.isArray(song.trackNames)) {
+    song.trackNames.forEach((n, i) => { nameToIdx[String(n).toLowerCase()] = i % 15; });
+  }
+  const drumRe = /(kick|snare|hat|perc|ghost|open|drum|rim)/i;
+  let logicalTrk = 0;
+
+  function readVlq(end) {
+    let v = 0;
+    while (pos < end) {
+      const b = bytes[pos++];
+      v = (v << 7) | (b & 0x7f);
+      if ((b & 0x80) === 0) break;
+    }
+    return v;
+  }
+
+  for (let t = 0; t < numTracks && pos + 8 <= bytes.length; t++) {
+    if (String.fromCharCode(bytes[pos], bytes[pos + 1], bytes[pos + 2], bytes[pos + 3]) !== 'MTrk') break;
+    const trkLen = view.getUint32(pos + 4, false);
+    pos += 8;
+    const end = Math.min(bytes.length, pos + trkLen);
+    let tick = 0;
+    let running = 0;
+    let trkName = `Track ${t}`;
+    const active = new Map();
+    const notes = [];
+
+    while (pos < end) {
+      tick += readVlq(end);
+      if (tick > maxTick) maxTick = tick;
+      if (pos >= end) break;
+      let st = bytes[pos];
+      if (st < 0x80) {
+        st = running;
+      } else {
+        pos++;
+        if (st < 0xf0) running = st;
+      }
+      if (st === 0xff) {
+        if (pos >= end) break;
+        const mtype = bytes[pos++];
+        const mlen = readVlq(end);
+        const mStart = pos;
+        pos = Math.min(end, pos + mlen);
+        if (mtype === 0x03 && mlen > 0) {
+          let s = '';
+          for (let k = mStart; k < pos; k++) s += String.fromCharCode(bytes[k]);
+          trkName = s.trim() || trkName;
+        } else if (mtype === 0x51 && mlen === 3 && mStart + 3 <= bytes.length) {
+          tempoUs = (bytes[mStart] << 16) | (bytes[mStart + 1] << 8) | bytes[mStart + 2];
+        } else if (mtype === 0x2f) {
+          break;
+        }
+      } else if (st === 0xf0 || st === 0xf7) {
+        const slen = readVlq(end);
+        pos = Math.min(end, pos + slen);
+      } else {
+        const ev = st & 0xf0;
+        const ch = st & 0x0f;
+        const d1 = pos < end ? bytes[pos++] : 0;
+        const d2 = (ev === 0xc0 || ev === 0xd0) ? 0 : (pos < end ? bytes[pos++] : 0);
+        if (ev === 0x90 && d2 > 0) {
+          const key = `${ch}:${d1}`;
+          if (!active.has(key)) active.set(key, []);
+          active.get(key).push({ tick, ch, note: d1, vel: d2 });
+        } else if (ev === 0x80 || (ev === 0x90 && d2 === 0)) {
+          const key = `${ch}:${d1}`;
+          const stack = active.get(key);
+          if (stack && stack.length > 0) {
+            const on = stack.shift();
+            notes.push({ startTick: on.tick, endTick: Math.max(on.tick + 1, tick), ch: on.ch, note: on.note, vel: on.vel });
+          }
+        }
+      }
+    }
+    for (const stack of active.values()) {
+      for (const on of stack) {
+        notes.push({ startTick: on.tick, endTick: on.tick + stepTicks * 2, ch: on.ch, note: on.note, vel: on.vel });
+      }
+    }
+    pos = end;
+    if (notes.length > 0) {
+      const low = trkName.toLowerCase();
+      const mapped = Object.prototype.hasOwnProperty.call(nameToIdx, low) ? nameToIdx[low] : (logicalTrk % 15);
+      const isDrumName = drumRe.test(low);
+      for (let i = 0; i < notes.length; i++) {
+        const n = notes[i];
+        const step = Math.round(n.startTick / stepTicks);
+        const durSteps = Math.max(1, Math.min(32, Math.round((n.endTick - n.startTick) / stepTicks)));
+        const vol = Math.max(1, Math.min(15, Math.round((n.vel / 127) * 15)));
+        const fx = (n.ch === 9 || isDrumName) ? 1 : 0;
+        if (!stepEvents[step]) stepEvents[step] = [];
+        stepEvents[step].push([mapped, n.note, vol, mapped % 4, fx, durSteps]);
+      }
+      logicalTrk++;
+    }
+  }
+
+  const parsedBars = Math.max(1, Math.ceil((maxTick + 1) / (stepTicks * 16)));
+  const totalSteps = Math.max((song && song.totalSteps) || 0, parsedBars * 16);
+  return {
+    totalSteps,
+    bpm: Math.round(60000000 / Math.max(1, tempoUs)),
+    trackCount: Math.max(1, logicalTrk),
+    stepEvents
+  };
+}
+
+async function ensureMidiLoaded(song) {
+  if (!song || !song.id || !song.midiUrl) return null;
+  if (demoPlayer.midiCache[song.id]) return demoPlayer.midiCache[song.id];
+  if (typeof fetch !== 'function') return null;
+  demoPlayer.loadingSongId = song.id;
+  try {
+    const resp = await fetch(song.midiUrl);
+    if (!resp.ok) return null;
+    const buf = await resp.arrayBuffer();
+    const parsed = parseMidiToSteps(buf, song);
+    demoPlayer.midiCache[song.id] = parsed;
+    return parsed;
+  } catch (_e) {
+    return null;
+  } finally {
+    if (demoPlayer.loadingSongId === song.id) demoPlayer.loadingSongId = null;
+  }
+}
+
+function populateSectionPills(song) {
+  const bar = document.getElementById('jukeSectionsBar');
+  const c = document.getElementById('shelfSectionPills');
+  const hasSecs = Boolean(song && Array.isArray(song.sections) && song.sections.length > 1);
+  if (bar && bar.style) bar.style.display = hasSecs ? 'flex' : 'none';
+  if (!c) return;
+  c.innerHTML = '';
+  if (!hasSecs) return;
+  const activeSec = getActiveSectionIndex(song, demoPlayer.step);
+  song.sections.forEach((sec, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'synth-chip-btn' + (idx === activeSec ? ' active' : '');
+    btn.style.cssText = 'font-size:0.65rem; padding:3px 7px;';
+    btn.textContent = `${idx + 1}. ${sec.name}`;
+    btn.title = `Bars ${sec.startBar}-${sec.endBar} (${Math.round(sec.startSec)}s)`;
+    btn.onclick = () => jumpDemoSection(idx);
+    c.appendChild(btn);
+  });
+}
+
+function jumpDemoSection(secIdx) {
+  const song = DEMO_SONGS[demoPlayer.currentSongIdx];
+  if (!song || !Array.isArray(song.sections) || secIdx < 0 || secIdx >= song.sections.length) return;
+  const sec = song.sections[secIdx];
+  demoPlayer.step = sec.startStep || 0;
+  demoPlayer.currentSectionIdx = secIdx;
+  const mp3El = document.getElementById('jukeMp3Player');
+  if (mp3El && typeof sec.startSec === 'number' && mp3El.readyState >= 1) {
+    try { mp3El.currentTime = sec.startSec; } catch (_e) {}
+  }
+  updateJukeboxUI();
+}
 
 function initDemoJukebox() {
   const container = document.getElementById('songPills');
-  container.innerHTML = '';
-  DEMO_SONGS.forEach((song, idx) => {
-    const pill = document.createElement('div');
-    pill.className = 'song-pill' + (idx === 0 ? ' active' : '');
-    pill.textContent = `${idx + 1}. ${song.title} (${song.tracks.length}-Ch)`;
-    pill.onclick = () => selectDemoSong(idx);
-    container.appendChild(pill);
-  });
+  if (container) {
+    container.innerHTML = '';
+    DEMO_SONGS.forEach((song, idx) => {
+      const pill = document.createElement('div');
+      pill.className = 'song-pill' + (idx === 0 ? ' active' : '');
+      pill.textContent = `${idx + 1}. ${song.title} (${song.tracks.length}-Ch)`;
+      pill.onclick = () => selectDemoSong(idx);
+      container.appendChild(pill);
+    });
+  }
+  populateSectionPills(DEMO_SONGS[demoPlayer.currentSongIdx] || DEMO_SONGS[0]);
   updateJukeboxUI();
 }
 
@@ -4931,19 +5133,45 @@ function selectDemoSong(idx) {
   const mp3El = document.getElementById('jukeMp3Player');
   if (mp3El && typeof mp3El.pause === 'function' && !mp3El.paused) mp3El.pause();
   demoPlayer.step = 0;
+  demoPlayer.currentSectionIdx = 0;
+  const song = DEMO_SONGS[safeIdx] || DEMO_SONGS[0];
+  populateSectionPills(song);
+  if (song && song.midiUrl && !demoPlayer.midiCache[song.id]) {
+    ensureMidiLoaded(song).then((parsed) => {
+      if (parsed && demoPlayer.currentSongIdx === safeIdx) updateJukeboxUI();
+    });
+  }
   updateJukeboxUI();
 }
 
 function updateJukeboxUI() {
   const song = DEMO_SONGS[demoPlayer.currentSongIdx] || DEMO_SONGS[0];
+  const totalSteps = getSongTotalSteps(song);
+  const totalBars = Math.max(1, Math.ceil(totalSteps / 16));
+  const curBar = Math.min(totalBars, Math.floor(demoPlayer.step / 16) + 1);
+  const secIdx = getActiveSectionIndex(song, demoPlayer.step);
+  if (secIdx >= 0) demoPlayer.currentSectionIdx = secIdx;
+
   const elStep = document.getElementById('jukeStep');
   const elBpm = document.getElementById('jukeBpm');
   const elTrk = document.getElementById('jukeTracks');
   const elEng = document.getElementById('engineStatus');
-  if (elStep) elStep.innerHTML = `STEP: <b>${String(demoPlayer.step + 1).padStart(2, '0')}/64</b>`;
+  if (elStep) {
+    if (secIdx >= 0 && song.sections[secIdx]) {
+      elStep.innerHTML = `SEC: <b>${song.sections[secIdx].name}</b> · BAR <b>${curBar}/${totalBars}</b> (${demoPlayer.step + 1}/${totalSteps})`;
+    } else {
+      elStep.innerHTML = `STEP: <b>${String(demoPlayer.step + 1).padStart(2, '0')}/${totalSteps}</b>`;
+    }
+  }
   if (elBpm) elBpm.innerHTML = `BPM: <b>${song.bpm}</b>`;
   if (elTrk) elTrk.innerHTML = `TRACKS: <b>${song.tracks.length}</b>`;
   if (elEng) elEng.innerHTML = `DEMO: <b>${song.title}</b> (${song.synth})`;
+
+  if (typeof document.querySelectorAll === 'function') {
+    document.querySelectorAll('#shelfSectionPills .synth-chip-btn').forEach((p, i) => {
+      p.classList.toggle('active', i === secIdx);
+    });
+  }
 
   const mediaBar = document.getElementById('jukeMediaBar');
   const mp3El = document.getElementById('jukeMp3Player');
@@ -4964,7 +5192,7 @@ function updateJukeboxUI() {
   }
 }
 
-function playDemoSong(songIdx) {
+async function playDemoSong(songIdx) {
   initAudio();
   if (songIdx !== undefined && typeof selectDemoSong === 'function') {
     selectDemoSong(songIdx);
@@ -4973,12 +5201,20 @@ function playDemoSong(songIdx) {
   if (mp3El && typeof mp3El.pause === 'function' && !mp3El.paused) mp3El.pause();
   if (demoPlayer.playing) return;
   demoPlayer.playing = true;
-  document.getElementById('btnJukePlay').textContent = '⏸ PAUSE';
-  document.getElementById('btnJukePlay').classList.add('playing');
-  document.getElementById('jukeStatus').textContent = 'PLAYING';
+  const targetIdx = demoPlayer.currentSongIdx;
+  const btnPlay = document.getElementById('btnJukePlay');
+  if (btnPlay) { btnPlay.textContent = '⏸ PAUSE'; btnPlay.classList.add('playing'); }
+  const jukeSt = document.getElementById('jukeStatus');
+  if (jukeSt) jukeSt.textContent = 'PLAYING';
   const shelfSt = document.getElementById('shelfJukeStatus');
   if (shelfSt) shelfSt.textContent = 'PLAYING';
-  
+
+  const song = DEMO_SONGS[targetIdx];
+  if (song && song.midiUrl && !demoPlayer.midiCache[song.id] && typeof fetch === 'function') {
+    await ensureMidiLoaded(song);
+    if (!demoPlayer.playing || demoPlayer.currentSongIdx !== targetIdx) return;
+  }
+  if (demoPlayer.timer) clearTimeout(demoPlayer.timer);
   scheduleDemoTick();
 }
 
@@ -4996,6 +5232,7 @@ function pauseDemoSong() {
 function stopDemoSong() {
   pauseDemoSong();
   demoPlayer.step = 0;
+  demoPlayer.currentSectionIdx = 0;
   demoPlayer.vuLevels.fill(0);
   document.getElementById('jukeStatus').textContent = 'STOPPED';
   const shelfSt = document.getElementById('shelfJukeStatus');
@@ -5006,33 +5243,54 @@ function stopDemoSong() {
 function scheduleDemoTick() {
   if (!demoPlayer.playing) return;
   const song = DEMO_SONGS[demoPlayer.currentSongIdx];
+  if (!song) return;
   const stepMs = (60000 / song.bpm) / 4; // 16th note step in ms
+  const cached = song.id && demoPlayer.midiCache[song.id];
+  const totalSteps = getSongTotalSteps(song);
 
   // Trigger all voices for current step
   const now = audioCtx.currentTime;
-  song.tracks.forEach((track, trkIdx) => {
-    const stepData = track[demoPlayer.step];
-    if (!stepData) return;
-    const [note, vol, inst, fx] = stepData;
-    
-    if (note > 0 && vol > 0) {
-      demoPlayer.vuLevels[trkIdx] = vol / 15.0;
-      playTrackNote(song.chipType, trkIdx, note, vol, inst, fx, stepMs / 1000, now);
-    } else {
-      demoPlayer.vuLevels[trkIdx] *= 0.5;
+  if (cached && cached.stepEvents) {
+    for (let i = 0; i < demoPlayer.vuLevels.length; i++) demoPlayer.vuLevels[i] *= 0.55;
+    const evts = cached.stepEvents[demoPlayer.step];
+    if (evts && evts.length > 0) {
+      const polyScale = evts.length > 4 ? Math.min(1, 3.2 / Math.sqrt(evts.length)) : 1.0;
+      for (let i = 0; i < evts.length; i++) {
+        const [trkIdx, note, vol, inst, fx, durSteps] = evts[i];
+        if (note > 0 && vol > 0) {
+          const vuIdx = trkIdx % demoPlayer.vuLevels.length;
+          demoPlayer.vuLevels[vuIdx] = Math.max(demoPlayer.vuLevels[vuIdx], vol / 15.0);
+          playTrackNote(song.chipType, trkIdx, note, vol, inst, fx, ((durSteps || 1) * stepMs) / 1000, now, polyScale);
+        }
+      }
     }
-  });
+  } else {
+    song.tracks.forEach((track, trkIdx) => {
+      const stepData = track[demoPlayer.step % track.length];
+      if (!stepData) return;
+      const [note, vol, inst, fx] = stepData;
+      
+      if (note > 0 && vol > 0) {
+        demoPlayer.vuLevels[trkIdx] = vol / 15.0;
+        playTrackNote(song.chipType, trkIdx, note, vol, inst, fx, stepMs / 1000, now, 1.0);
+      } else {
+        demoPlayer.vuLevels[trkIdx] *= 0.5;
+      }
+    });
+  }
 
-  demoPlayer.step = (demoPlayer.step + 1) % 64;
+  demoPlayer.step = (demoPlayer.step + 1) % totalSteps;
+  const nextSec = getActiveSectionIndex(song, demoPlayer.step);
+  if (nextSec >= 0) demoPlayer.currentSectionIdx = nextSec;
   updateJukeboxUI();
 
   demoPlayer.timer = setTimeout(scheduleDemoTick, stepMs);
 }
 
-function playTrackNote(chipType, trkIdx, note, vol, inst, fx, dur, startTime) {
+function playTrackNote(chipType, trkIdx, note, vol, inst, fx, dur, startTime, polyScale = 1.0) {
   const freq = 440 * Math.pow(2, (note - 69) / 12);
   const gainNode = audioCtx.createGain();
-  const normalizedVol = (vol / 15.0) * 0.45;
+  const normalizedVol = (vol / 15.0) * 0.45 * polyScale;
 
   if (fx === 1) {
     // Hardware Percussion (Kick <=36, Snare/Rim 37-40, Hi-Hat >40)
@@ -12440,19 +12698,36 @@ function mainLoop() {
     ctx.fillRect(0, 0, 240, 240);
 
     const song = DEMO_SONGS[demoPlayer.currentSongIdx];
+    const totalSteps = getSongTotalSteps(song);
+    const totalBars = Math.max(1, Math.ceil(totalSteps / 16));
+    const curBar = Math.min(totalBars, Math.floor(demoPlayer.step / 16) + 1);
+    const secIdx = getActiveSectionIndex(song, demoPlayer.step);
+    const activeSec = (secIdx >= 0 && song.sections) ? song.sections[secIdx] : null;
+
     ctx.fillStyle = '#f5a623';
-    ctx.font = 'bold 13px monospace';
-    ctx.fillText(song.title.toUpperCase(), 12, 24);
+    ctx.font = 'bold 12px monospace';
+    ctx.fillText(song.title.toUpperCase().slice(0, 22), 12, 23);
 
     ctx.fillStyle = '#888';
-    ctx.font = '10px monospace';
-    ctx.fillText(song.synth, 12, 40);
+    ctx.font = '9px monospace';
+    ctx.fillText(song.synth.slice(0, 18), 12, 39);
+    if (activeSec) {
+      ctx.fillStyle = '#00e5ff';
+      ctx.fillText(`[${activeSec.name} ${secIdx + 1}/${song.sections.length}]`, 122, 39);
+    }
 
-    // Step Progress Bar
+    // Step Progress Bar + section boundary tick marks
     ctx.fillStyle = '#222632';
     ctx.fillRect(12, 48, 216, 6);
     ctx.fillStyle = '#2ecc71';
-    ctx.fillRect(12, 48, (demoPlayer.step / 64) * 216, 6);
+    ctx.fillRect(12, 48, (demoPlayer.step / Math.max(1, totalSteps)) * 216, 6);
+    if (song.sections && song.sections.length > 1) {
+      ctx.fillStyle = 'rgba(255,255,255,0.45)';
+      for (let i = 1; i < song.sections.length; i++) {
+        const tx = Math.round(12 + (song.sections[i].startStep / totalSteps) * 216);
+        ctx.fillRect(tx, 47, 1, 8);
+      }
+    }
 
     // Draw up to 15 animated track VU meters!
     const numTrks = song.tracks.length;
@@ -12478,7 +12753,10 @@ function mainLoop() {
 
     ctx.fillStyle = demoPlayer.playing ? '#2ecc71' : '#f5a623';
     ctx.font = 'bold 11px monospace';
-    ctx.fillText(demoPlayer.playing ? `PLAYING (BPM ${song.bpm}) · STEP ${demoPlayer.step + 1}/64` : 'PAUSED · CLICK PLAY SONG', 12, 228);
+    const footTxt = activeSec
+      ? (demoPlayer.playing ? `PLAY (${song.bpm} BPM) · BAR ${curBar}/${totalBars}` : `PAUSED · ${activeSec.name} (${curBar}/${totalBars})`)
+      : (demoPlayer.playing ? `PLAYING (BPM ${song.bpm}) · STEP ${demoPlayer.step + 1}/${totalSteps}` : 'PAUSED · CLICK PLAY SONG');
+    ctx.fillText(footTxt, 12, 228);
 
     if (crtScanlines && typeof drawScanlines === 'function') drawScanlines();
   } else if (currentMode === 'soundboard') {
@@ -13132,8 +13410,9 @@ function populateShelfSongPills() {
       const btn = document.createElement('button');
       btn.className = 'synth-chip-btn' + (idx === (demoPlayer ? demoPlayer.currentSongIdx : 0) ? ' active' : '');
       const icons = ['🟡', '🌌', '🌀', '🦍', '🐸'];
-      const icon = idx < icons.length ? icons[idx] : '🎹';
-      btn.innerHTML = `${icon} <b>${song.title}</b> (${song.bpm} BPM)`;
+      const icon = idx < icons.length ? icons[idx] : (song.id === '09_silicon_overture' ? '⭐' : '🎹');
+      const secBadge = (song.sections && song.sections.length > 1) ? ` · ${song.sections.length}s` : '';
+      btn.innerHTML = `${icon} <b>${song.title}</b> (${song.bpm} BPM${secBadge})`;
       btn.onclick = () => {
         selectDemoSong(idx);
         playDemoSong();

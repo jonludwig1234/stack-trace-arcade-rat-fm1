@@ -7,6 +7,7 @@
  * 4. Nintendo DAC (4 Tracks) - "Plumber's Jump" (132 BPM)
  */
 #include "pac_demo_songs.h"
+#include "pac_silicon_overture_data.h"
 #include <string.h>
 
 /* MIDI note definitions for clean sequencing */
@@ -701,7 +702,11 @@ const demo_song_t g_demo_songs[SONG_COUNT] = {
             s_namco_trk2_lead,
             NULL, NULL, NULL, NULL, NULL,
             NULL, NULL, NULL, NULL, NULL, NULL, NULL
-        }
+        },
+        .sections = NULL,
+        .order = NULL,
+        .section_count = 0,
+        .order_length = 0
     },
     [SONG_GYRUSS_ODYSSEY] = {
         .title = "Gyruss Cosmic Odyssey",
@@ -725,7 +730,11 @@ const demo_song_t g_demo_songs[SONG_COUNT] = {
             s_gyruss_trk12_drums,
             s_gyruss_trk13_hihat,
             s_gyruss_trk14_laser
-        }
+        },
+        .sections = NULL,
+        .order = NULL,
+        .section_count = 0,
+        .order_length = 0
     },
     [SONG_TEMPEST_SURGE] = {
         .title = "Tempest Vector Surge",
@@ -740,7 +749,11 @@ const demo_song_t g_demo_songs[SONG_COUNT] = {
             s_tempest_trk3_laser,
             NULL, NULL, NULL, NULL,
             NULL, NULL, NULL, NULL, NULL, NULL, NULL
-        }
+        },
+        .sections = NULL,
+        .order = NULL,
+        .section_count = 0,
+        .order_length = 0
     },
     [SONG_PLUMBERS_JUMP] = {
         .title = "Plumber's Jump",
@@ -755,7 +768,31 @@ const demo_song_t g_demo_songs[SONG_COUNT] = {
             s_plumber_trk3_drums,
             NULL, NULL, NULL, NULL,
             NULL, NULL, NULL, NULL, NULL, NULL, NULL
-        }
+        },
+        .sections = NULL,
+        .order = NULL,
+        .section_count = 0,
+        .order_length = 0
+    },
+    [SONG_SILICON_OVERTURE] = {
+        .title = "Silicon Overture",
+        .synth_engine = "FM-1 6-Op + Arcade (10-Sec)",
+        .track_count = 6,
+        .bpm = 142,
+        .total_steps = OVERTURE_TOTAL_STEPS,
+        .tracks = {
+            s_overture_p3_trk0,
+            s_overture_p3_trk1,
+            s_overture_p3_trk2,
+            s_overture_p3_trk3,
+            s_overture_p3_trk4,
+            s_overture_p3_trk5,
+            NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL
+        },
+        .sections = s_overture_sections,
+        .order = s_overture_order,
+        .section_count = OVERTURE_SECTION_COUNT,
+        .order_length = OVERTURE_ORDER_LENGTH
     }
 };
 
@@ -774,6 +811,8 @@ void demo_player_select(demo_player_t *player, demo_song_id_t song_id) {
     player->current_song = song_id;
     player->current_step = 0;
     player->tick_counter = 0;
+    player->current_order_idx = 0;
+    player->section_step = 0;
 }
 
 void demo_player_play(demo_player_t *player) {
@@ -786,6 +825,55 @@ void demo_player_stop(demo_player_t *player) {
     player->playing = false;
     player->current_step = 0;
     player->tick_counter = 0;
+    player->current_order_idx = 0;
+    player->section_step = 0;
+}
+
+const demo_section_t *demo_player_current_section(const demo_player_t *player) {
+    if (!player || player->current_song >= SONG_COUNT) return NULL;
+    const demo_song_t *song = &g_demo_songs[player->current_song];
+    if (!song->sections || !song->order || song->order_length == 0) return NULL;
+    if (player->current_order_idx >= song->order_length) return NULL;
+    uint8_t sec_idx = song->order[player->current_order_idx];
+    if (sec_idx >= song->section_count) return NULL;
+    return &song->sections[sec_idx];
+}
+
+void demo_player_jump_section(demo_player_t *player, uint8_t order_idx) {
+    if (!player || player->current_song >= SONG_COUNT) return;
+    const demo_song_t *song = &g_demo_songs[player->current_song];
+    if (!song->sections || !song->order || order_idx >= song->order_length) return;
+    uint16_t abs_step = 0;
+    for (uint8_t i = 0; i < order_idx; i++) {
+        uint8_t sidx = song->order[i];
+        if (sidx < song->section_count) {
+            abs_step += song->sections[sidx].steps;
+        }
+    }
+    player->current_order_idx = order_idx;
+    player->section_step = 0;
+    player->current_step = abs_step;
+    player->tick_counter = 0;
+}
+
+bool demo_player_get_step(const demo_player_t *player, uint8_t track_idx, tracker_step_t *out_step) {
+    if (!player || !out_step || player->current_song >= SONG_COUNT) return false;
+    const demo_song_t *song = &g_demo_songs[player->current_song];
+    if (track_idx >= song->track_count) return false;
+
+    if (song->sections && song->order && song->order_length > 0) {
+        const demo_section_t *sec = demo_player_current_section(player);
+        if (!sec) return false;
+        const tracker_step_t *trk = sec->tracks[track_idx];
+        if (!trk || player->section_step >= sec->steps) return false;
+        *out_step = trk[player->section_step];
+        return true;
+    }
+
+    const tracker_step_t *trk = song->tracks[track_idx];
+    if (!trk || player->current_step >= song->total_steps) return false;
+    *out_step = trk[player->current_step];
+    return true;
 }
 
 void demo_player_tick(demo_player_t *player) {
@@ -802,14 +890,39 @@ void demo_player_tick(demo_player_t *player) {
 
     if (player->tick_counter >= step_threshold) {
         player->tick_counter = 0;
-        player->current_step++;
-        if (player->current_step >= song->total_steps) {
-            if (player->loop) {
-                player->current_step = 0;
-            } else {
-                player->current_step = song->total_steps - 1;
-                player->playing = false;
+        if (song->sections && song->order && song->order_length > 0) {
+            uint8_t sec_idx = (player->current_order_idx < song->order_length) ? song->order[player->current_order_idx] : 0;
+            uint16_t sec_steps = (sec_idx < song->section_count) ? song->sections[sec_idx].steps : 64;
+            player->section_step++;
+            player->current_step++;
+            if (player->section_step >= sec_steps) {
+                player->section_step = 0;
+                player->current_order_idx++;
+                if (player->current_order_idx >= song->order_length) {
+                    if (player->loop) {
+                        player->current_order_idx = 0;
+                        player->current_step = 0;
+                    } else {
+                        player->current_order_idx = song->order_length - 1;
+                        uint8_t last_idx = song->order[player->current_order_idx];
+                        player->section_step = (last_idx < song->section_count) ? (song->sections[last_idx].steps - 1) : 0;
+                        player->current_step = (song->total_steps > 0) ? (song->total_steps - 1) : 0;
+                        player->playing = false;
+                    }
+                }
             }
+        } else {
+            player->current_step++;
+            if (player->current_step >= song->total_steps) {
+                if (player->loop) {
+                    player->current_step = 0;
+                } else {
+                    player->current_step = song->total_steps - 1;
+                    player->playing = false;
+                }
+            }
+            player->section_step = player->current_step;
+            player->current_order_idx = 0;
         }
     }
 }

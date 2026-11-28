@@ -17094,6 +17094,100 @@
     ],
     "midiUrl": "audio/midi/01_error_404.mid",
     "mp3Url": "audio/demos/01_error_404_wet.mp3",
+    "bars": 127,
+    "totalSteps": 2032,
+    "sections": [
+      {
+        "name": "INTRO",
+        "startStep": 0,
+        "endStep": 512,
+        "startBar": 1,
+        "endBar": 32,
+        "startSec": 0.0,
+        "endSec": 44.14
+      },
+      {
+        "name": "VERSE 1",
+        "startStep": 512,
+        "endStep": 640,
+        "startBar": 33,
+        "endBar": 40,
+        "startSec": 44.14,
+        "endSec": 55.17
+      },
+      {
+        "name": "CHORUS 1",
+        "startStep": 640,
+        "endStep": 896,
+        "startBar": 41,
+        "endBar": 56,
+        "startSec": 55.17,
+        "endSec": 77.24
+      },
+      {
+        "name": "VERSE 2",
+        "startStep": 896,
+        "endStep": 1024,
+        "startBar": 57,
+        "endBar": 64,
+        "startSec": 77.24,
+        "endSec": 88.28
+      },
+      {
+        "name": "BREAKDOWN 1",
+        "startStep": 1024,
+        "endStep": 1152,
+        "startBar": 65,
+        "endBar": 72,
+        "startSec": 88.28,
+        "endSec": 99.31
+      },
+      {
+        "name": "CHORUS 2",
+        "startStep": 1152,
+        "endStep": 1408,
+        "startBar": 73,
+        "endBar": 88,
+        "startSec": 99.31,
+        "endSec": 121.38
+      },
+      {
+        "name": "BREAKDOWN 2",
+        "startStep": 1408,
+        "endStep": 1536,
+        "startBar": 89,
+        "endBar": 96,
+        "startSec": 121.38,
+        "endSec": 132.41
+      },
+      {
+        "name": "VERSE 3",
+        "startStep": 1536,
+        "endStep": 1664,
+        "startBar": 97,
+        "endBar": 104,
+        "startSec": 132.41,
+        "endSec": 143.45
+      },
+      {
+        "name": "CHORUS 3",
+        "startStep": 1664,
+        "endStep": 1920,
+        "startBar": 105,
+        "endBar": 120,
+        "startSec": 143.45,
+        "endSec": 165.52
+      },
+      {
+        "name": "OUTRO",
+        "startStep": 1920,
+        "endStep": 2032,
+        "startBar": 121,
+        "endBar": 127,
+        "startSec": 165.52,
+        "endSec": 175.17
+      }
+    ],
     "duration": 174.4
   },
   {
@@ -22913,6 +23007,73 @@
     ],
     "midiUrl": "audio/midi/02_null_pointer_exception.mid",
     "mp3Url": "audio/demos/02_null_pointer_exception_wet.mp3",
+    "bars": 98,
+    "totalSteps": 1568,
+    "sections": [
+      {
+        "name": "INTRO",
+        "startStep": 0,
+        "endStep": 128,
+        "startBar": 1,
+        "endBar": 8,
+        "startSec": 0.0,
+        "endSec": 15.0
+      },
+      {
+        "name": "VERSE 1",
+        "startStep": 128,
+        "endStep": 256,
+        "startBar": 9,
+        "endBar": 16,
+        "startSec": 15.0,
+        "endSec": 30.0
+      },
+      {
+        "name": "CHORUS 1",
+        "startStep": 256,
+        "endStep": 512,
+        "startBar": 17,
+        "endBar": 32,
+        "startSec": 30.0,
+        "endSec": 60.0
+      },
+      {
+        "name": "VERSE 2",
+        "startStep": 512,
+        "endStep": 640,
+        "startBar": 33,
+        "endBar": 40,
+        "startSec": 60.0,
+        "endSec": 75.0
+      },
+      {
+        "name": "CHORUS 2",
+        "startStep": 640,
+        "endStep": 1152,
+        "startBar": 41,
+        "endBar": 72,
+        "startSec": 75.0,
+        "endSec": 135.0
+      },
+      {
+        "name": "CHORUS 3",
+        "startStep": 1152,
+        "endStep": 1536,
+        "startBar": 73,
+        "endBar": 96,
+        "startSec": 135.0,
+        "endSec": 180.0
+      },
+      {
+        "name": "OUTRO",
+        "startStep": 1536,
+        "endStep": 1568,
+        "startBar": 97,
+        "endBar": 98,
+        "startSec": 180.0,
+        "endSec": 183.75
+      }
+    ],
     "duration": 182.4
   },
   {
@@ -24475,6 +24636,73 @@
     ],
     "midiUrl": "audio/midi/03_dead_code.mid",
     "mp3Url": "audio/demos/03_dead_code_wet.mp3",
+    "bars": 96,
+    "totalSteps": 1536,
+    "sections": [
+      {
+        "name": "INTRO",
+        "startStep": 0,
+        "endStep": 128,
+        "startBar": 1,
+        "endBar": 8,
+        "startSec": 0.0,
+        "endSec": 14.01
+      },
+      {
+        "name": "BREAKDOWN",
+        "startStep": 128,
+        "endStep": 256,
+        "startBar": 9,
+        "endBar": 16,
+        "startSec": 14.01,
+        "endSec": 28.03
+      },
+      {
+        "name": "CHORUS 1",
+        "startStep": 256,
+        "endStep": 768,
+        "startBar": 17,
+        "endBar": 48,
+        "startSec": 28.03,
+        "endSec": 84.09
+      },
+      {
+        "name": "CHORUS 2",
+        "startStep": 768,
+        "endStep": 1024,
+        "startBar": 49,
+        "endBar": 64,
+        "startSec": 84.09,
+        "endSec": 112.12
+      },
+      {
+        "name": "VERSE",
+        "startStep": 1024,
+        "endStep": 1280,
+        "startBar": 65,
+        "endBar": 80,
+        "startSec": 112.12,
+        "endSec": 140.15
+      },
+      {
+        "name": "CHORUS 3",
+        "startStep": 1280,
+        "endStep": 1408,
+        "startBar": 81,
+        "endBar": 88,
+        "startSec": 140.15,
+        "endSec": 154.16
+      },
+      {
+        "name": "OUTRO",
+        "startStep": 1408,
+        "endStep": 1536,
+        "startBar": 89,
+        "endBar": 96,
+        "startSec": 154.16,
+        "endSec": 168.18
+      }
+    ],
     "duration": 168.1
   },
   {
@@ -26811,6 +27039,100 @@
     ],
     "midiUrl": "audio/midi/04_refactoring.mid",
     "mp3Url": "audio/demos/04_refactoring_wet.mp3",
+    "bars": 131,
+    "totalSteps": 2096,
+    "sections": [
+      {
+        "name": "INTRO",
+        "startStep": 0,
+        "endStep": 128,
+        "startBar": 1,
+        "endBar": 8,
+        "startSec": 0.0,
+        "endSec": 12.0
+      },
+      {
+        "name": "BREAKDOWN",
+        "startStep": 128,
+        "endStep": 256,
+        "startBar": 9,
+        "endBar": 16,
+        "startSec": 12.0,
+        "endSec": 24.0
+      },
+      {
+        "name": "VERSE 1",
+        "startStep": 256,
+        "endStep": 640,
+        "startBar": 17,
+        "endBar": 40,
+        "startSec": 24.0,
+        "endSec": 60.0
+      },
+      {
+        "name": "CHORUS 1",
+        "startStep": 640,
+        "endStep": 896,
+        "startBar": 41,
+        "endBar": 56,
+        "startSec": 60.0,
+        "endSec": 84.0
+      },
+      {
+        "name": "VERSE 2",
+        "startStep": 896,
+        "endStep": 1024,
+        "startBar": 57,
+        "endBar": 64,
+        "startSec": 84.0,
+        "endSec": 96.0
+      },
+      {
+        "name": "CHORUS 2",
+        "startStep": 1024,
+        "endStep": 1408,
+        "startBar": 65,
+        "endBar": 88,
+        "startSec": 96.0,
+        "endSec": 132.0
+      },
+      {
+        "name": "VERSE 3",
+        "startStep": 1408,
+        "endStep": 1536,
+        "startBar": 89,
+        "endBar": 96,
+        "startSec": 132.0,
+        "endSec": 144.0
+      },
+      {
+        "name": "BRIDGE",
+        "startStep": 1536,
+        "endStep": 1920,
+        "startBar": 97,
+        "endBar": 120,
+        "startSec": 144.0,
+        "endSec": 180.0
+      },
+      {
+        "name": "VERSE 4",
+        "startStep": 1920,
+        "endStep": 2048,
+        "startBar": 121,
+        "endBar": 128,
+        "startSec": 180.0,
+        "endSec": 192.0
+      },
+      {
+        "name": "OUTRO",
+        "startStep": 2048,
+        "endStep": 2096,
+        "startBar": 129,
+        "endBar": 131,
+        "startSec": 192.0,
+        "endSec": 196.5
+      }
+    ],
     "duration": 196.4
   },
   {
@@ -28373,6 +28695,100 @@
     ],
     "midiUrl": "audio/midi/05_concurrent_modification_exception.mid",
     "mp3Url": "audio/demos/05_concurrent_modification_exception_wet.mp3",
+    "bars": 43,
+    "totalSteps": 688,
+    "sections": [
+      {
+        "name": "INTRO",
+        "startStep": 0,
+        "endStep": 64,
+        "startBar": 1,
+        "endBar": 4,
+        "startSec": 0.0,
+        "endSec": 12.8
+      },
+      {
+        "name": "BREAKDOWN 1",
+        "startStep": 64,
+        "endStep": 128,
+        "startBar": 5,
+        "endBar": 8,
+        "startSec": 12.8,
+        "endSec": 25.6
+      },
+      {
+        "name": "VERSE 1",
+        "startStep": 128,
+        "endStep": 192,
+        "startBar": 9,
+        "endBar": 12,
+        "startSec": 25.6,
+        "endSec": 38.4
+      },
+      {
+        "name": "CHORUS 1",
+        "startStep": 192,
+        "endStep": 320,
+        "startBar": 13,
+        "endBar": 20,
+        "startSec": 38.4,
+        "endSec": 64.0
+      },
+      {
+        "name": "VERSE 2",
+        "startStep": 320,
+        "endStep": 384,
+        "startBar": 21,
+        "endBar": 24,
+        "startSec": 64.0,
+        "endSec": 76.8
+      },
+      {
+        "name": "BREAKDOWN 2",
+        "startStep": 384,
+        "endStep": 448,
+        "startBar": 25,
+        "endBar": 28,
+        "startSec": 76.8,
+        "endSec": 89.6
+      },
+      {
+        "name": "CHORUS 2",
+        "startStep": 448,
+        "endStep": 512,
+        "startBar": 29,
+        "endBar": 32,
+        "startSec": 89.6,
+        "endSec": 102.4
+      },
+      {
+        "name": "BREAKDOWN 3",
+        "startStep": 512,
+        "endStep": 576,
+        "startBar": 33,
+        "endBar": 36,
+        "startSec": 102.4,
+        "endSec": 115.2
+      },
+      {
+        "name": "VERSE 3",
+        "startStep": 576,
+        "endStep": 640,
+        "startBar": 37,
+        "endBar": 40,
+        "startSec": 115.2,
+        "endSec": 128.0
+      },
+      {
+        "name": "OUTRO",
+        "startStep": 640,
+        "endStep": 688,
+        "startBar": 41,
+        "endBar": 43,
+        "startSec": 128.0,
+        "endSec": 137.6
+      }
+    ],
     "duration": 134.5
   },
   {
@@ -34192,6 +34608,100 @@
     ],
     "midiUrl": "audio/midi/06_arcade_rat.mid",
     "mp3Url": "audio/demos/06_arcade_rat_wet.mp3",
+    "bars": 191,
+    "totalSteps": 3056,
+    "sections": [
+      {
+        "name": "INTRO",
+        "startStep": 0,
+        "endStep": 128,
+        "startBar": 1,
+        "endBar": 8,
+        "startSec": 0.0,
+        "endSec": 14.77
+      },
+      {
+        "name": "VERSE 1",
+        "startStep": 128,
+        "endStep": 512,
+        "startBar": 9,
+        "endBar": 32,
+        "startSec": 14.77,
+        "endSec": 59.08
+      },
+      {
+        "name": "CHORUS 1",
+        "startStep": 512,
+        "endStep": 1024,
+        "startBar": 33,
+        "endBar": 64,
+        "startSec": 59.08,
+        "endSec": 118.15
+      },
+      {
+        "name": "VERSE 2",
+        "startStep": 1024,
+        "endStep": 1536,
+        "startBar": 65,
+        "endBar": 96,
+        "startSec": 118.15,
+        "endSec": 177.23
+      },
+      {
+        "name": "CHORUS 2",
+        "startStep": 1536,
+        "endStep": 1664,
+        "startBar": 97,
+        "endBar": 104,
+        "startSec": 177.23,
+        "endSec": 192.0
+      },
+      {
+        "name": "VERSE 3",
+        "startStep": 1664,
+        "endStep": 2048,
+        "startBar": 105,
+        "endBar": 128,
+        "startSec": 192.0,
+        "endSec": 236.31
+      },
+      {
+        "name": "CHORUS 3",
+        "startStep": 2048,
+        "endStep": 2560,
+        "startBar": 129,
+        "endBar": 160,
+        "startSec": 236.31,
+        "endSec": 295.38
+      },
+      {
+        "name": "CHORUS 4",
+        "startStep": 2560,
+        "endStep": 2816,
+        "startBar": 161,
+        "endBar": 176,
+        "startSec": 295.38,
+        "endSec": 324.92
+      },
+      {
+        "name": "VERSE 4",
+        "startStep": 2816,
+        "endStep": 2944,
+        "startBar": 177,
+        "endBar": 184,
+        "startSec": 324.92,
+        "endSec": 339.69
+      },
+      {
+        "name": "OUTRO",
+        "startStep": 2944,
+        "endStep": 3056,
+        "startBar": 185,
+        "endBar": 191,
+        "startSec": 339.69,
+        "endSec": 352.62
+      }
+    ],
     "duration": 352.5
   },
   {
@@ -35754,6 +36264,82 @@
     ],
     "midiUrl": "audio/midi/07_atari.mid",
     "mp3Url": "audio/demos/07_atari_wet.mp3",
+    "bars": 142,
+    "totalSteps": 2272,
+    "sections": [
+      {
+        "name": "INTRO",
+        "startStep": 0,
+        "endStep": 128,
+        "startBar": 1,
+        "endBar": 8,
+        "startSec": 0.0,
+        "endSec": 14.22
+      },
+      {
+        "name": "VERSE 1",
+        "startStep": 128,
+        "endStep": 640,
+        "startBar": 9,
+        "endBar": 40,
+        "startSec": 14.22,
+        "endSec": 71.11
+      },
+      {
+        "name": "CHORUS 1",
+        "startStep": 640,
+        "endStep": 1024,
+        "startBar": 41,
+        "endBar": 64,
+        "startSec": 71.11,
+        "endSec": 113.78
+      },
+      {
+        "name": "VERSE 2",
+        "startStep": 1024,
+        "endStep": 1536,
+        "startBar": 65,
+        "endBar": 96,
+        "startSec": 113.78,
+        "endSec": 170.67
+      },
+      {
+        "name": "CHORUS 2",
+        "startStep": 1536,
+        "endStep": 1920,
+        "startBar": 97,
+        "endBar": 120,
+        "startSec": 170.67,
+        "endSec": 213.33
+      },
+      {
+        "name": "VERSE 3",
+        "startStep": 1920,
+        "endStep": 2048,
+        "startBar": 121,
+        "endBar": 128,
+        "startSec": 213.33,
+        "endSec": 227.56
+      },
+      {
+        "name": "CHORUS 3",
+        "startStep": 2048,
+        "endStep": 2176,
+        "startBar": 129,
+        "endBar": 136,
+        "startSec": 227.56,
+        "endSec": 241.78
+      },
+      {
+        "name": "OUTRO",
+        "startStep": 2176,
+        "endStep": 2272,
+        "startBar": 137,
+        "endBar": 142,
+        "startSec": 241.78,
+        "endSec": 252.44
+      }
+    ],
     "duration": 251.5
   },
   {
@@ -41573,6 +42159,2494 @@
     ],
     "midiUrl": "audio/midi/08_off_by_one.mid",
     "mp3Url": "audio/demos/08_off_by_one_wet.mp3",
+    "bars": 101,
+    "totalSteps": 1616,
+    "sections": [
+      {
+        "name": "INTRO",
+        "startStep": 0,
+        "endStep": 128,
+        "startBar": 1,
+        "endBar": 8,
+        "startSec": 0.0,
+        "endSec": 11.16
+      },
+      {
+        "name": "CHORUS 1",
+        "startStep": 128,
+        "endStep": 640,
+        "startBar": 9,
+        "endBar": 40,
+        "startSec": 11.16,
+        "endSec": 55.81
+      },
+      {
+        "name": "CHORUS 2",
+        "startStep": 640,
+        "endStep": 1152,
+        "startBar": 41,
+        "endBar": 72,
+        "startSec": 55.81,
+        "endSec": 100.47
+      },
+      {
+        "name": "CHORUS 3",
+        "startStep": 1152,
+        "endStep": 1408,
+        "startBar": 73,
+        "endBar": 88,
+        "startSec": 100.47,
+        "endSec": 122.79
+      },
+      {
+        "name": "BRIDGE",
+        "startStep": 1408,
+        "endStep": 1536,
+        "startBar": 89,
+        "endBar": 96,
+        "startSec": 122.79,
+        "endSec": 133.95
+      },
+      {
+        "name": "OUTRO",
+        "startStep": 1536,
+        "endStep": 1616,
+        "startBar": 97,
+        "endBar": 101,
+        "startSec": 133.95,
+        "endSec": 140.93
+      }
+    ],
     "duration": 140.5
+  },
+  {
+    "id": "09_silicon_overture",
+    "title": "SILICON OVERTURE",
+    "synth": "FM-1 6-Op + Arcade",
+    "chipType": "fm",
+    "bpm": 142,
+    "bars": 80,
+    "totalSteps": 1280,
+    "duration": 135.2,
+    "sections": [
+      {
+        "name": "INTRO",
+        "startStep": 0,
+        "endStep": 128,
+        "startBar": 1,
+        "endBar": 8,
+        "startSec": 0.0,
+        "endSec": 13.52
+      },
+      {
+        "name": "VERSE 1",
+        "startStep": 128,
+        "endStep": 256,
+        "startBar": 9,
+        "endBar": 16,
+        "startSec": 13.52,
+        "endSec": 27.04
+      },
+      {
+        "name": "PRE-CHORUS 1",
+        "startStep": 256,
+        "endStep": 384,
+        "startBar": 17,
+        "endBar": 24,
+        "startSec": 27.04,
+        "endSec": 40.56
+      },
+      {
+        "name": "CHORUS 1",
+        "startStep": 384,
+        "endStep": 512,
+        "startBar": 25,
+        "endBar": 32,
+        "startSec": 40.56,
+        "endSec": 54.08
+      },
+      {
+        "name": "VERSE 2",
+        "startStep": 512,
+        "endStep": 640,
+        "startBar": 33,
+        "endBar": 40,
+        "startSec": 54.08,
+        "endSec": 67.61
+      },
+      {
+        "name": "PRE-CHORUS 2",
+        "startStep": 640,
+        "endStep": 768,
+        "startBar": 41,
+        "endBar": 48,
+        "startSec": 67.61,
+        "endSec": 81.13
+      },
+      {
+        "name": "CHORUS 2",
+        "startStep": 768,
+        "endStep": 896,
+        "startBar": 49,
+        "endBar": 56,
+        "startSec": 81.13,
+        "endSec": 94.65
+      },
+      {
+        "name": "BRIDGE",
+        "startStep": 896,
+        "endStep": 1024,
+        "startBar": 57,
+        "endBar": 64,
+        "startSec": 94.65,
+        "endSec": 108.17
+      },
+      {
+        "name": "FINAL CHORUS",
+        "startStep": 1024,
+        "endStep": 1152,
+        "startBar": 65,
+        "endBar": 72,
+        "startSec": 108.17,
+        "endSec": 121.69
+      },
+      {
+        "name": "OUTRO",
+        "startStep": 1152,
+        "endStep": 1280,
+        "startBar": 73,
+        "endBar": 80,
+        "startSec": 121.69,
+        "endSec": 135.21
+      }
+    ],
+    "trackNames": [
+      "lead",
+      "counterArp",
+      "chordPad",
+      "slapBass",
+      "kickSnare",
+      "hihatPerc"
+    ],
+    "tracks": [
+      [
+        [
+          74,
+          14,
+          2,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          81,
+          15,
+          2,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          77,
+          14,
+          2,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          79,
+          14,
+          2,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          81,
+          15,
+          2,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          86,
+          15,
+          2,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          84,
+          14,
+          2,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          82,
+          14,
+          2,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          81,
+          14,
+          2,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          77,
+          14,
+          2,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          79,
+          14,
+          2,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          81,
+          15,
+          2,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          84,
+          15,
+          2,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          77,
+          14,
+          2,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          79,
+          14,
+          2,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          81,
+          14,
+          2,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          79,
+          14,
+          2,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          76,
+          14,
+          2,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          72,
+          13,
+          2,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          76,
+          14,
+          2,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          79,
+          14,
+          2,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          74,
+          12,
+          1,
+          0
+        ],
+        [
+          81,
+          10,
+          1,
+          0
+        ],
+        [
+          77,
+          10,
+          1,
+          0
+        ],
+        [
+          86,
+          10,
+          1,
+          0
+        ],
+        [
+          77,
+          12,
+          1,
+          0
+        ],
+        [
+          81,
+          10,
+          1,
+          0
+        ],
+        [
+          74,
+          10,
+          1,
+          0
+        ],
+        [
+          81,
+          10,
+          1,
+          0
+        ],
+        [
+          77,
+          12,
+          1,
+          0
+        ],
+        [
+          86,
+          10,
+          1,
+          0
+        ],
+        [
+          77,
+          10,
+          1,
+          0
+        ],
+        [
+          81,
+          10,
+          1,
+          0
+        ],
+        [
+          74,
+          12,
+          1,
+          0
+        ],
+        [
+          81,
+          10,
+          1,
+          0
+        ],
+        [
+          77,
+          10,
+          1,
+          0
+        ],
+        [
+          86,
+          10,
+          1,
+          0
+        ],
+        [
+          70,
+          12,
+          1,
+          0
+        ],
+        [
+          77,
+          10,
+          1,
+          0
+        ],
+        [
+          74,
+          10,
+          1,
+          0
+        ],
+        [
+          82,
+          10,
+          1,
+          0
+        ],
+        [
+          74,
+          12,
+          1,
+          0
+        ],
+        [
+          77,
+          10,
+          1,
+          0
+        ],
+        [
+          70,
+          10,
+          1,
+          0
+        ],
+        [
+          77,
+          10,
+          1,
+          0
+        ],
+        [
+          74,
+          12,
+          1,
+          0
+        ],
+        [
+          82,
+          10,
+          1,
+          0
+        ],
+        [
+          74,
+          10,
+          1,
+          0
+        ],
+        [
+          77,
+          10,
+          1,
+          0
+        ],
+        [
+          70,
+          12,
+          1,
+          0
+        ],
+        [
+          77,
+          10,
+          1,
+          0
+        ],
+        [
+          74,
+          10,
+          1,
+          0
+        ],
+        [
+          82,
+          10,
+          1,
+          0
+        ],
+        [
+          77,
+          12,
+          1,
+          0
+        ],
+        [
+          84,
+          10,
+          1,
+          0
+        ],
+        [
+          81,
+          10,
+          1,
+          0
+        ],
+        [
+          77,
+          10,
+          1,
+          0
+        ],
+        [
+          81,
+          12,
+          1,
+          0
+        ],
+        [
+          84,
+          10,
+          1,
+          0
+        ],
+        [
+          77,
+          10,
+          1,
+          0
+        ],
+        [
+          84,
+          10,
+          1,
+          0
+        ],
+        [
+          81,
+          12,
+          1,
+          0
+        ],
+        [
+          77,
+          10,
+          1,
+          0
+        ],
+        [
+          81,
+          10,
+          1,
+          0
+        ],
+        [
+          84,
+          10,
+          1,
+          0
+        ],
+        [
+          77,
+          12,
+          1,
+          0
+        ],
+        [
+          84,
+          10,
+          1,
+          0
+        ],
+        [
+          81,
+          10,
+          1,
+          0
+        ],
+        [
+          77,
+          10,
+          1,
+          0
+        ],
+        [
+          72,
+          12,
+          1,
+          0
+        ],
+        [
+          79,
+          10,
+          1,
+          0
+        ],
+        [
+          76,
+          10,
+          1,
+          0
+        ],
+        [
+          84,
+          10,
+          1,
+          0
+        ],
+        [
+          76,
+          12,
+          1,
+          0
+        ],
+        [
+          79,
+          10,
+          1,
+          0
+        ],
+        [
+          72,
+          10,
+          1,
+          0
+        ],
+        [
+          79,
+          10,
+          1,
+          0
+        ],
+        [
+          76,
+          12,
+          1,
+          0
+        ],
+        [
+          84,
+          10,
+          1,
+          0
+        ],
+        [
+          76,
+          10,
+          1,
+          0
+        ],
+        [
+          79,
+          10,
+          1,
+          0
+        ],
+        [
+          72,
+          12,
+          1,
+          0
+        ],
+        [
+          79,
+          10,
+          1,
+          0
+        ],
+        [
+          76,
+          10,
+          1,
+          0
+        ],
+        [
+          84,
+          10,
+          1,
+          0
+        ]
+      ],
+      [
+        [
+          74,
+          11,
+          3,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          70,
+          11,
+          3,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          77,
+          11,
+          3,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          72,
+          11,
+          3,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          38,
+          14,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          50,
+          13,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          38,
+          14,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          50,
+          13,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          38,
+          14,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          50,
+          13,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          38,
+          14,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          45,
+          13,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          46,
+          14,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          58,
+          13,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          46,
+          14,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          58,
+          13,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          46,
+          14,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          58,
+          13,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          46,
+          14,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          41,
+          13,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          41,
+          14,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          53,
+          13,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          41,
+          14,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          53,
+          13,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          41,
+          14,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          53,
+          13,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          41,
+          14,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          48,
+          13,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          48,
+          14,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          60,
+          13,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          48,
+          14,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          60,
+          13,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          48,
+          14,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          60,
+          13,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          48,
+          14,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          43,
+          13,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          36,
+          14,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          36,
+          12,
+          0,
+          1
+        ],
+        [
+          38,
+          14,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          36,
+          14,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          36,
+          12,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          38,
+          14,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          36,
+          12,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          36,
+          14,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          36,
+          12,
+          0,
+          1
+        ],
+        [
+          38,
+          14,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          36,
+          14,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          36,
+          12,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          38,
+          14,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          36,
+          12,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          36,
+          14,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          36,
+          12,
+          0,
+          1
+        ],
+        [
+          38,
+          14,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          36,
+          14,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          36,
+          12,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          38,
+          14,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          36,
+          12,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          36,
+          14,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          36,
+          12,
+          0,
+          1
+        ],
+        [
+          38,
+          14,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          36,
+          14,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          36,
+          12,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          38,
+          14,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          36,
+          12,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          42,
+          9,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          42,
+          9,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          42,
+          9,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          46,
+          11,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          42,
+          9,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          42,
+          9,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          42,
+          9,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          46,
+          11,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          42,
+          9,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          42,
+          9,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          42,
+          9,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          46,
+          11,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          42,
+          9,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          42,
+          9,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          42,
+          9,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          46,
+          11,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          42,
+          9,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          42,
+          9,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          42,
+          9,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          46,
+          11,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          42,
+          9,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          42,
+          9,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          42,
+          9,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          46,
+          11,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          42,
+          9,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          42,
+          9,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          42,
+          9,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          46,
+          11,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          42,
+          9,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          42,
+          9,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          42,
+          9,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          46,
+          11,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    ],
+    "midiUrl": "audio/midi/09_silicon_overture.mid",
+    "mp3Url": "audio/demos/09_silicon_overture_wet.mp3"
   }
 ]
