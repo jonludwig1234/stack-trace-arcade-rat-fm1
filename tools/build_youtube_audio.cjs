@@ -488,4 +488,16 @@ function main() {
   console.log(`✓ Wrote ${shPath} (${SH_SEC.toFixed(2)}s)`);
 }
 
-main();
+if (require.main === module) {
+  main();
+}
+
+module.exports = {
+  renderMidiToStems,
+  mixStemWindow,
+  addOscSweep,
+  addNoiseBurst,
+  addArcadeSfx,
+  addRewindAndGlitch,
+  addRawChipAudition,
+};
