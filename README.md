@@ -14,12 +14,12 @@ It transforms the pocket FM-1 synth into a full-fledged 80s arcade sound chip la
 
 ## 🎬 1080p60 Walkthrough Showcase & Sound Demo
 
-[![Watch ARCADE RAT v2.0 Firmware Showcase Video](web/demo_preview.gif)](https://github.com/jonludwig1234/stack-trace-arcade-rat-fm1/releases/download/v2.0.0/fm1_firmware_showcase_demo.mp4)
+[![Watch ARCADE RAT v2.0 60fps Walkthrough on YouTube](web/demo_preview.gif)](https://youtu.be/3WmxpW_otCM)
 
 <div align="center">
 
-### ▶ **[Watch & Download Full 1080p Demo Video](https://github.com/jonludwig1234/stack-trace-arcade-rat-fm1/releases/download/v2.0.0/fm1_firmware_showcase_demo.mp4)**
-**[Direct Repo Media File (GitHub Player)](web/fm1_firmware_showcase_demo.mp4)** · **[Full Master Audio (24-bit WAV)](https://github.com/jonludwig1234/stack-trace-arcade-rat-fm1/releases/download/v2.0.0/commercial_master_audio.wav)** · **[BGM Soundtrack (WAV)](https://github.com/jonludwig1234/stack-trace-arcade-rat-fm1/releases/download/v2.0.0/demo_bgm_music.wav)**
+### ▶ **[Watch Full 5:45 Walkthrough on YouTube (1080p60)](https://youtu.be/3WmxpW_otCM)** · **[Watch 44s YouTube Short](https://youtube.com/shorts/_WybvUvVwuI)**
+**[Direct Repo Media File (GitHub Player)](web/fm1_firmware_showcase_demo.mp4)** · **[GitHub Release v2.0.0](https://github.com/jonludwig1234/stack-trace-arcade-rat-fm1/releases/tag/v2.0.0)**
 
 </div>
 

@@ -5,7 +5,7 @@
 ---
 
 ### Post Title:
-[Custom Firmware Release] ARCADE RAT v2.0 — 8 Classic Arcade Cores, 5-Chip Synth Studio, 14-Song MIDI Jukebox & 16-Step Tracker for M-VAVE FM-1
+[Release v2.0] ARCADE RAT v2.0 — 8 Bare-Metal Arcade Cores, 5-Chip Synth, 14-Song MIDI Jukebox & New 60fps Walkthrough (M-VAVE FM-1)
 
 ---
 
@@ -13,19 +13,22 @@
 
 Hey everyone on r/MVaveFM1!
 
-I've just released **ARCADE RAT (v2.0)**, an open-source bare-metal custom firmware and retro sound workstation for the M-VAVE FM-1 pocket FM synth — now updated with a precompiled **`.fwsc` firmware binary**, **live GitHub Pages browser workbench/simulator**, **14-song multi-section MIDI Jukebox**, and **25/25 automated QA verification**.
+I've just released **ARCADE RAT v2.0**, an open-source bare-metal custom firmware and retro sound workstation for the M-VAVE FM-1 pocket FM synth — now with a new **5:45 60fps Walkthrough**, **44s YouTube Short**, **14-song multi-section MIDI Jukebox**, **108 pure synthesized SFX pads**, and **25/25 automated QA verification**:
 
+* **🎬 Watch the v2.0 Showcase Videos:**
+  * **Full 5:45 1080p60 Walkthrough (with Raw 5-Chip Audio & Dry-to-Wet Studio A/B):** https://youtu.be/3WmxpW_otCM
+  * **44s YouTube Short:** https://youtube.com/shorts/_WybvUvVwuI
 * **Precompiled `.fwsc` Firmware (`FM-1_8000014`, 479,796 bytes):**
-  * **GitHub Release Download:** https://github.com/jonludwig1234/stack-trace-arcade-rat-fm1/releases/download/v2.0.0/arcade_rat_fm1.fwsc
+  * **GitHub Release v2.0.0 Download:** https://github.com/jonludwig1234/stack-trace-arcade-rat-fm1/releases/download/v2.0.0/arcade_rat_fm1.fwsc
   * **GitHub Pages Direct Download:** https://jonludwig1234.github.io/stack-trace-arcade-rat-fm1/arcade_rat_fm1.fwsc
   * **SHA-256 Checksum (`a503dd43d03738fd4b57197233799ade7d7beae349cb2011f2ce13c256e9fa6b`):** https://github.com/jonludwig1234/stack-trace-arcade-rat-fm1/releases/download/v2.0.0/SHA256SUMS.txt
 * **Live in Your Browser (GitHub Pages):**
   * **Landing Page & Downloads:** https://jonludwig1234.github.io/stack-trace-arcade-rat-fm1/
   * **Live Web Simulator (Playable in Browser):** https://jonludwig1234.github.io/stack-trace-arcade-rat-fm1/web/fm1_pacman_preview.html
-  * **WebMIDI Configurator & 93-ROM Builder:** https://jonludwig1234.github.io/stack-trace-arcade-rat-fm1/web/configurator.html
+  * **WebMIDI Configurator & 8-Slot Builder:** https://jonludwig1234.github.io/stack-trace-arcade-rat-fm1/web/configurator.html
 * **GitHub Repository & Release v2.0.0:**
   * **Repository:** https://github.com/jonludwig1234/stack-trace-arcade-rat-fm1
-  * **Release v2.0.0 (Video Showcase & Audio Master):** https://github.com/jonludwig1234/stack-trace-arcade-rat-fm1/releases/tag/v2.0.0
+  * **Release v2.0.0:** https://github.com/jonludwig1234/stack-trace-arcade-rat-fm1/releases/tag/v2.0.0
 
 ---
 

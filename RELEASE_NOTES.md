@@ -5,11 +5,15 @@ https://github.com/jonludwig1234/stack-trace-arcade-rat-fm1/releases/download/v2
 - **SHA-256:** `a503dd43d03738fd4b57197233799ade7d7beae349cb2011f2ce13c256e9fa6b`
 - **Verified:** PI32v2 ELF + internal SRAM audio ISR + `_MALLOC_SIZE` `196,748` B + `WebUpdate.js` `inspectPackage()` check (`app.bin` `441,448` B)
 
-🎬 **Watch / Download 1080p Video Showcase (MP4):**
-https://github.com/jonludwig1234/stack-trace-arcade-rat-fm1/releases/download/v2.0.0/fm1_firmware_showcase_demo.mp4
+🎬 **Watch Full 5:45 1080p60 Walkthrough on YouTube:**
+https://youtu.be/3WmxpW_otCM
 
-🎵 **Download Master Audio (24-bit WAV):**
-https://github.com/jonludwig1234/stack-trace-arcade-rat-fm1/releases/download/v2.0.0/commercial_master_audio.wav
+⚡ **Watch 44s YouTube Short Showcase:**
+https://youtube.com/shorts/_WybvUvVwuI
+
+🌐 **Play Live in Your Browser (Zero Install):**
+- **Web Simulator:** https://jonludwig1234.github.io/stack-trace-arcade-rat-fm1/web/fm1_pacman_preview.html
+- **Firmware Configurator:** https://jonludwig1234.github.io/stack-trace-arcade-rat-fm1/web/configurator.html
 
 ---
 
