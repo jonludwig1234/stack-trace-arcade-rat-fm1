@@ -460,6 +460,27 @@
     box-shadow: 0 0 10px rgba(0, 229, 255, 0.4);
     font-weight: 900;
   }
+  #shelfSongPills {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+    gap: 6px;
+    width: 100%;
+  }
+  #shelfSongPills .synth-chip-btn {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 6px 10px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #shelfSectionPills .synth-chip-btn {
+    font-size: 0.64rem;
+    padding: 3px 8px;
+  }
   .synth-opt-btn {
     background: #1c262a;
     border: 1px solid #36494e;
@@ -1469,6 +1490,8 @@
     .companion-deck { grid-template-columns: 1fr; }
     .dpad-container { grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(3, 44px); justify-self: center; }
     .album-hero-card { flex-direction: column; align-items: flex-start !important; }
+    #shelfSongPills { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #shelfSongPills .synth-chip-btn { padding: 13px 10px; }
   }
 
 </style>
@@ -1742,7 +1765,7 @@
       <div style="flex:1;">
         <div style="font-size:0.62rem; color:#aae4c8; font-weight:800; font-family:var(--font-mono); letter-spacing:1.5px;">OFFICIAL ALBUM RELEASE · STACK TRACE_</div>
         <div style="font-size:0.88rem; font-weight:900; color:#f5cd79; letter-spacing:0.8px;">CHIPTUNES YOU DIDN'T KNOW YOU NEEDED TO HEAR</div>
-        <div style="font-size:0.62rem; color:#8fa59b; font-family:var(--font-mono); margin-top:2px;">14 Multi-Voice Retro & Multi-Section MIDI Demos · Full-Song SMF Sequencer · Z80/POKEY/AY-3-8910/6-Op FM</div>
+        <div style="font-size:0.62rem; color:#8fa59b; font-family:var(--font-mono); margin-top:2px;">14 Retro & Multi-Section MIDI Demos · Live Chip Synth & Wet Masters</div>
       </div>
       <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
         <a href="https://distrokid.com/hyperfollow/stacktrace1/chiptunes-you-didnt-know-you-needed-to-hear" target="_blank" rel="noopener noreferrer" id="btnDistroKidAlbum" class="synth-opt-btn btn-primary" style="text-decoration:none; display:inline-flex; align-items:center; gap:5px;" onclick="this.blur()" title="Stream / Follow 'Chiptunes You Didn't Know You Needed to Hear' on DistroKid HyperFollow">Play Now! ↗</a>
@@ -1750,9 +1773,9 @@
       </div>
     </div>
     <div class="synth-section">
-      <div class="synth-row">
-        <span class="synth-label">SYMPHONIES:</span>
-        <div class="synth-btn-group" id="shelfSongPills">
+      <div class="synth-row" style="flex-direction:column; align-items:stretch; gap:6px;">
+        <span class="synth-label" style="width:auto;">TRACKS (14):</span>
+        <div id="shelfSongPills">
           <!-- Populated dynamically -->
         </div>
       </div>
@@ -5087,9 +5110,9 @@ function populateSectionPills(song) {
   song.sections.forEach((sec, idx) => {
     const btn = document.createElement('button');
     btn.className = 'synth-chip-btn' + (idx === activeSec ? ' active' : '');
-    btn.style.cssText = 'font-size:0.65rem; padding:3px 7px;';
+    btn.style.cssText = 'font-size:0.64rem; padding:3px 8px;';
     btn.textContent = `${idx + 1}. ${sec.name}`;
-    btn.title = `Bars ${sec.startBar}-${sec.endBar} (${Math.round(sec.startSec)}s)`;
+    btn.title = `Bars ${sec.startBar}–${sec.endBar}`;
     btn.onclick = () => jumpDemoSection(idx);
     c.appendChild(btn);
   });
@@ -5158,7 +5181,7 @@ function updateJukeboxUI() {
   const elEng = document.getElementById('engineStatus');
   if (elStep) {
     if (secIdx >= 0 && song.sections[secIdx]) {
-      elStep.innerHTML = `SEC: <b>${song.sections[secIdx].name}</b> · BAR <b>${curBar}/${totalBars}</b> (${demoPlayer.step + 1}/${totalSteps})`;
+      elStep.innerHTML = `<b>${song.sections[secIdx].name}</b> · BAR <b>${curBar}/${totalBars}</b>`;
     } else {
       elStep.innerHTML = `STEP: <b>${String(demoPlayer.step + 1).padStart(2, '0')}/${totalSteps}</b>`;
     }
@@ -13409,10 +13432,10 @@ function populateShelfSongPills() {
     DEMO_SONGS.forEach((song, idx) => {
       const btn = document.createElement('button');
       btn.className = 'synth-chip-btn' + (idx === (demoPlayer ? demoPlayer.currentSongIdx : 0) ? ' active' : '');
-      const icons = ['🟡', '🌌', '🌀', '🦍', '🐸'];
-      const icon = idx < icons.length ? icons[idx] : (song.id === '09_silicon_overture' ? '⭐' : '🎹');
-      const secBadge = (song.sections && song.sections.length > 1) ? ` · ${song.sections.length}s` : '';
-      btn.innerHTML = `${icon} <b>${song.title}</b> (${song.bpm} BPM${secBadge})`;
+      const cleanTitle = song.title.replace(/\s*\(Konami\)/i, '');
+      const star = song.id === '09_silicon_overture' ? '★ ' : '';
+      btn.textContent = `${idx + 1}. ${star}${cleanTitle}`;
+      btn.title = `${song.title} · ${song.synth} · ${song.bpm} BPM`;
       btn.onclick = () => {
         selectDemoSong(idx);
         playDemoSong();
