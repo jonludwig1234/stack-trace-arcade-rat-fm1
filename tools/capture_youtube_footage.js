@@ -4,7 +4,7 @@
  * Captures:
  *   1. Crisp 1440x900 full-viewport UI backdrops across Landing, all 8 Arcade Engines,
  *      2x Zoom, Rewind, Glitch, 5-Chip Synth, Tracker, 14-Song Multi-Section Jukebox
- *      (including Silicon Overture section pills), Soundboard, Speech ROM, Attract Tour,
+ *      (including Silicon Overture section pills), 4-Bank Soundboard, Attract Tour,
  *      and Firmware Configurator — with exact #tftCanvas & #sim-device bounding boxes in rects.json.
  *   2. Real 60Hz requestAnimationFrame CRT PNG frame sequences (360x360) driven by genuine
  *      CDP pointer clicks & keyboard inputs across every game, Rewind, Glitch, Synth, and Jukebox.
@@ -292,16 +292,15 @@ async function main() {
     await snapUI('ui_juke_final', '#sim-device', 'end');
     await clickReal('#btnShelfStop');
 
-    // 8. 4-Bank Soundboard, Speech ROM, Attract Tour
+    // 8. 4-Bank Soundboard (Banks 1 & 3) & Attract Tour
     await clickReal('#tabSoundboard');
-    await evalJS(`if (typeof playArcadeSfx === 'function') playArcadeSfx('COIN');`);
+    await evalJS(`if (typeof switchSfxBank === 'function') switchSfxBank(0); if (typeof playArcadeSfx === 'function') playArcadeSfx('COIN');`);
     await captureCrtFrames('sfx', 120);
     await snapUI('ui_sfx_bank1', '#sim-device', 'end');
 
-    await clickReal('#tabSpeech');
-    await evalJS(`if (typeof triggerSpeechRom === 'function') triggerSpeechRom('VOX_INTRUDER');`);
-    await captureCrtFrames('speech', 90);
-    await snapUI('ui_speech', '#sim-device', 'end');
+    await evalJS(`if (typeof switchSfxBank === 'function') switchSfxBank(2); if (typeof playArcadeSfx === 'function') playArcadeSfx('TEM-ZAP');`);
+    await captureCrtFrames('sfx_bank3', 90);
+    await snapUI('ui_sfx_bank3', '#sim-device', 'end');
 
     await clickReal('#tabTour');
     await captureCrtFrames('tour', 180);

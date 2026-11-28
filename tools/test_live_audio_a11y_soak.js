@@ -301,7 +301,7 @@ function startServer() {
     const fps = rafStats.frames / (rafStats.elapsedMs / 1000);
 
     const gameBtns = ['#btnGamePacman', '#btnGameClimber', '#btnGameGalaga', '#btnGameDkong', '#btnGameFrogger', '#btnGameAsteroids', '#btnGameTempest', '#btnGameGyruss'];
-    const tabs = ['#tabSynth', '#tabTracker', '#tabDemo', '#tabSoundboard', '#tabSpeech', '#tabTour', '#tabArcade'];
+    const tabs = ['#tabSynth', '#tabTracker', '#tabDemo', '#tabSoundboard', '#tabTour', '#tabArcade'];
     for (let round = 0; round < 2; round++) {
       for (const g of gameBtns) {
         await clickEl(g);
@@ -314,7 +314,7 @@ function startServer() {
     }
     const heapAfter = await evalJS(`performance.memory ? performance.memory.usedJSHeapSize : 0`);
     const heapDeltaMb = Number(((heapAfter - heapBefore) / (1024 * 1024)).toFixed(2));
-    console.log(`   RAF FPS: ${fps.toFixed(1)} | JS Heap Delta after 16 game switches + 14 tab switches: ${heapDeltaMb} MB`);
+    console.log(`   RAF FPS: ${fps.toFixed(1)} | JS Heap Delta after 16 game switches + 12 tab switches: ${heapDeltaMb} MB`);
     assert(fps >= 20, `Expected smooth browser RAF FPS >= 20, got ${fps.toFixed(1)}`);
     assert(heapDeltaMb < 50, `Expected bounded JS heap delta < 50 MB, got ${heapDeltaMb} MB`);
     assert.strictEqual(errors.length, 0, `Runtime exceptions during soak test: ${errors.join('; ')}`);

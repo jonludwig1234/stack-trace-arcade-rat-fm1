@@ -5,9 +5,8 @@
  * Specifically targets the gap between unit-level mocks and real human usage:
  *  1. Master Volume (#encMaster, #btnVolDown/Up, MIDI CC 7) -> real masterGain.gain
  *  2. Demo Jukebox stepSong(-1/+1) & PRESETS encoder -> zero ReferenceError + UI sync
- *  3. Speech ROM Hotkey Negative Isolation -> keys 1 & 5 NEVER cross-trigger Coin/Start
- *  4. Silicone Keys 1-27 in Speech Tab -> trigger Speech ROMs + display Speech labels
- *  5. 27-Key QWERTY Live Performance in Synth, Soundboard & Tracker + repeat/blur safety
+ *  3. Soundboard Silicone Key Dispatch & Removed-Speech Verification
+ *  4. 27-Key QWERTY Live Performance in Synth, Soundboard & Tracker + repeat/blur safety
  *  6. Knob 4 & MIDI CC 74/91/71/19 -> actual Web Audio filterNode/delayNode/waveMorph DSP
  *  7. Tracker Single-Step (⏩ STEP) when paused & Pattern BPM synchronization
  *  8. 1P START (start1P) recovery from Game Over (Crazy Climber) & 0-Credit Pac-Man Start
@@ -33,7 +32,7 @@ const combinedJs = scriptMatches.map(m => m[1]).join('\n');
 // Build rich DOM & Web Audio sandbox
 const elements = {};
 const pianoKeys = [];
-const studioTabs = ['arcade', 'synth', 'tracker', 'demo', 'soundboard', 'speech', 'tour'].map(t => ({
+const studioTabs = ['arcade', 'synth', 'tracker', 'demo', 'soundboard', 'tour'].map(t => ({
   dataset: { tab: t },
   classList: {
     _set: new Set(t === 'arcade' ? ['active'] : []),
@@ -300,38 +299,24 @@ assert.strictEqual(elements['shelfJukeStatus'].textContent, 'STOPPED', "shelfJuk
 console.log("   ✓ Demo Jukebox Prev/Next & PRESETS encoder cycle all 4 symphonies with zero ReferenceError!");
 
 // ---------------------------------------------------------------------------
-// 3. SPEECH ROM NEGATIVE ISOLATION & SILICONE KEY MAPPING
+// 3. SOUNDBOARD SILICONE KEY DISPATCH & SPEECH MODULE REMOVAL CHECK
 // ---------------------------------------------------------------------------
-console.log("\n3. Testing Vintage Speech ROM Hotkey Negative Isolation & Silicone Keys...");
-vm.runInContext("setStudioTab('speech')", sandbox);
-assert.strictEqual(vm.runInContext('currentStudioTab', sandbox), 'speech', "currentStudioTab must be 'speech'");
-assert(pianoKeys[0].innerHTML.includes('INTRUDR'), `Silicone key 0 must display INTRUDR in speech tab, got: ${pianoKeys[0].innerHTML}`);
+console.log("\n3. Testing Soundboard Silicone Keys & Confirming Speech Modules Removed...");
+assert(!html.includes('id="tabSpeech"') && !html.includes('ARCADE_SPEECH_SAMPLES'), "v2.0 HTML must not contain legacy speech tab or sample table");
+vm.runInContext("setStudioTab('soundboard')", sandbox);
+assert.strictEqual(vm.runInContext('currentStudioTab', sandbox), 'soundboard', "currentStudioTab must be 'soundboard'");
 
-// Track if insertCoin or start1P or playArcadeSfx('COIN'/'START') is accidentally called when pressing 1..8 in speech mode
-let sfxCallsDuringSpeech = [];
-let speechCalls = [];
+let sfxCalls = [];
 vm.runInContext(`
   const _origPlaySfx = playArcadeSfx;
-  playArcadeSfx = function(name) { sfxCallsDuringSpeech.push(name); return _origPlaySfx(name); };
-  const _origSpeech = triggerSpeechRom;
-  triggerSpeechRom = function(id) { speechCalls.push(id); return _origSpeech(id); };
-`, Object.assign(sandbox, { sfxCallsDuringSpeech, speechCalls }));
+  playArcadeSfx = function(name) { sfxCalls.push(name); return _origPlaySfx(name); };
+`, Object.assign(sandbox, { sfxCalls }));
 
-for (let n = 1; n <= 8; n++) {
-  dispatchKey('keydown', String(n));
-  dispatchKey('keyup', String(n));
-}
-assert.strictEqual(speechCalls.length, 8, `Pressing 1..8 on Speech tab must trigger all 8 Speech ROMs, got ${speechCalls.length}`);
-assert.strictEqual(sfxCallsDuringSpeech.length, 0, `Pressing 1..8 on Speech tab must NEVER cross-trigger COIN/START SFX, got: ${sfxCallsDuringSpeech.join(', ')}`);
-
-// Now test touching physical Silicone Keys 0..7 while on Speech tab
-speechCalls.length = 0;
 for (let k = 0; k < 8; k++) {
   vm.runInContext(`onKeyTouch(${k}, true); onKeyTouch(${k}, false);`, sandbox);
 }
-assert.strictEqual(speechCalls.length, 8, `Touching Silicone Keys 0..7 on Speech tab must trigger all 8 Speech ROMs, got ${speechCalls.length}`);
-assert.strictEqual(sfxCallsDuringSpeech.length, 0, "Touching Silicone Keys on Speech tab must not fire SFX pads");
-console.log("   ✓ Keys 1-8 and Silicone Keys 1-27 trigger Speech ROMs with ZERO Coin/Start cross-triggering!");
+assert.strictEqual(sfxCalls.length, 8, `Touching Silicone Keys 0..7 on Soundboard tab must trigger 8 SFX pads, got ${sfxCalls.length}`);
+console.log("   ✓ Legacy speech modules absent & Silicone Keys 0..7 trigger Soundboard SFX pads cleanly!");
 
 // ---------------------------------------------------------------------------
 // 4. 27-KEY QWERTY LIVE PERFORMANCE IN SYNTH, SOUNDBOARD & TRACKER MODES
@@ -341,7 +326,7 @@ vm.runInContext("setMode('synth')", sandbox);
 assert.strictEqual(vm.runInContext('currentStudioTab', sandbox), 'synth', "setMode('synth') must sync currentStudioTab to 'synth'");
 
 const qwertyTestKeys = ['z', 's', 'x', 'd', 'c', 'f', 'g', 'b', 'h', 'n', 'j', 'm', 'q', '2', 'w', '3', 'e', 'r', '5', 't', '6', 'y', '7', 'u', 'i', '9', 'o'];
-sfxCallsDuringSpeech.length = 0;
+sfxCalls.length = 0;
 
 qwertyTestKeys.forEach((k) => {
   dispatchKey('keydown', k);
@@ -357,7 +342,7 @@ qwertyTestKeys.forEach((k) => {
   const afterUp = vm.runInContext('liveSynth.activeVoices.size', sandbox);
   assert.strictEqual(afterUp, 0, `Releasing QWERTY key '${k}' must release synth voice`);
 });
-assert.strictEqual(sfxCallsDuringSpeech.length, 0, `Typing QWERTY keys (including 5, i, g, b, z, r) in Synth mode must NEVER trigger arcade SFX, got: ${sfxCallsDuringSpeech.join(', ')}`);
+assert.strictEqual(sfxCalls.length, 0, `Typing QWERTY keys (including 5, i, g, b, z, r) in Synth mode must NEVER trigger arcade SFX, got: ${sfxCalls.join(', ')}`);
 
 // Test window blur while holding a chord of 3 keys ('z', 'c', 'b')
 dispatchKey('keydown', 'z');

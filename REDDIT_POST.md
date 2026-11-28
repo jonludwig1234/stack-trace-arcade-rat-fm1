@@ -5,7 +5,7 @@
 ---
 
 ### Post Title:
-[Custom Firmware Release] ARCADE RAT v1.0 — 8 Classic Arcade Cores, 5-Chip Synth Studio, 16-Step Tracker & Vintage Speech ROMs for M-VAVE FM-1
+[Custom Firmware Release] ARCADE RAT v2.0 — 8 Classic Arcade Cores, 5-Chip Synth Studio, 14-Song MIDI Jukebox & 16-Step Tracker for M-VAVE FM-1
 
 ---
 
@@ -13,19 +13,19 @@
 
 Hey everyone on r/MVaveFM1!
 
-I've just released **ARCADE RAT (v1.0)**, an open-source bare-metal custom firmware and retro sound workstation for the M-VAVE FM-1 pocket FM synth — now updated with a precompiled **`.fwsc` firmware binary**, **live GitHub Pages browser workbench/simulator**, and **25/25 automated QA verification**.
+I've just released **ARCADE RAT (v2.0)**, an open-source bare-metal custom firmware and retro sound workstation for the M-VAVE FM-1 pocket FM synth — now updated with a precompiled **`.fwsc` firmware binary**, **live GitHub Pages browser workbench/simulator**, **14-song multi-section MIDI Jukebox**, and **25/25 automated QA verification**.
 
 * **Precompiled `.fwsc` Firmware (`FM-1_8000014`, 479,796 bytes):**
-  * **GitHub Release Download:** https://github.com/jonludwig1234/stack-trace-arcade-rat-fm1/releases/download/v1.0.0/arcade_rat_fm1.fwsc
+  * **GitHub Release Download:** https://github.com/jonludwig1234/stack-trace-arcade-rat-fm1/releases/download/v2.0.0/arcade_rat_fm1.fwsc
   * **GitHub Pages Direct Download:** https://jonludwig1234.github.io/stack-trace-arcade-rat-fm1/arcade_rat_fm1.fwsc
-  * **SHA-256 Checksum (`a503dd43d03738fd4b57197233799ade7d7beae349cb2011f2ce13c256e9fa6b`):** https://github.com/jonludwig1234/stack-trace-arcade-rat-fm1/releases/download/v1.0.0/SHA256SUMS.txt
+  * **SHA-256 Checksum (`a503dd43d03738fd4b57197233799ade7d7beae349cb2011f2ce13c256e9fa6b`):** https://github.com/jonludwig1234/stack-trace-arcade-rat-fm1/releases/download/v2.0.0/SHA256SUMS.txt
 * **Live in Your Browser (GitHub Pages):**
   * **Landing Page & Downloads:** https://jonludwig1234.github.io/stack-trace-arcade-rat-fm1/
   * **Live Web Simulator (Playable in Browser):** https://jonludwig1234.github.io/stack-trace-arcade-rat-fm1/web/fm1_pacman_preview.html
   * **WebMIDI Configurator & 93-ROM Builder:** https://jonludwig1234.github.io/stack-trace-arcade-rat-fm1/web/configurator.html
-* **GitHub Repository & Release v1.0.0:**
+* **GitHub Repository & Release v2.0.0:**
   * **Repository:** https://github.com/jonludwig1234/stack-trace-arcade-rat-fm1
-  * **Release v1.0.0 (Video Showcase & Audio Master):** https://github.com/jonludwig1234/stack-trace-arcade-rat-fm1/releases/tag/v1.0.0
+  * **Release v2.0.0 (Video Showcase & Audio Master):** https://github.com/jonludwig1234/stack-trace-arcade-rat-fm1/releases/tag/v2.0.0
 
 ---
 
@@ -63,9 +63,9 @@ I've just released **ARCADE RAT (v1.0)**, an open-source bare-metal custom firmw
 4. **108-Key Arcade SFX Soundboard:**
    - 4 master banks with 27 silicone keys each (Golden Age, Nintendo 8-Bit, Atari Vector/Williams, Konami/Sega FM).
 
-5. **Vintage Arcade Speech ROM Shelf:**
-   - 8 authentic voice synthesis ROMs emulated (TSI S14001A, Votrax SC-01, Harris HC-55516 CVSD, and 8-bit Linear PCM).
-   - Features iconic voices from *Berzerk*, *Q\*bert*, *Sinistar*, *Wizard of Wor*, *Gorf*, and *Dragon's Lair*.
+5. **14-Song Multi-Section MIDI Jukebox:**
+   - 5 classic chip showcases plus 9 full multi-section MIDI arrangements led by *Silicon Overture* (`142` BPM, 10 sections).
+   - Note-for-note live WebAudio SMF-1 playback paired with 320k wet studio MP3 renders.
 
 6. **Live Web Simulator, Configurator & Build Tooling:**
    - Preview everything immediately via the hosted **Web Simulator** or customize ROM slots with the **WebMIDI Configurator**.

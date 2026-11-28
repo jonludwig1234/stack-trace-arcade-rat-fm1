@@ -56,7 +56,12 @@ def verify():
     assert "ARCADE RAT" in cfg, "Arcade Rat missing in configurator!"
     assert "stack_trace_avatar" in sim or "headerAvatar" in sim, "Stack Trace Avatar missing from simulator header!"
     assert "stack_trace_avatar" in cfg, "Stack Trace Avatar missing from configurator header!"
-    print(" Stack Trace presents Arcade Rat v1.0 branding & avatar verified across all apps.")
+    assert "v 2.0" in sim, "Version v 2.0 badge missing in simulator!"
+    assert "ARCADE RAT v2.0" in sim, "ARCADE RAT v2.0 bezel branding missing in simulator!"
+    assert "v 2.0" in cfg, "Version v 2.0 badge missing in configurator!"
+    assert "tabSpeech" not in sim, "Legacy tabSpeech must be removed from simulator!"
+    assert "ARCADE_SPEECH_SAMPLES" not in sim, "Legacy ARCADE_SPEECH_SAMPLES must be removed from simulator!"
+    print(" Stack Trace presents Arcade Rat v2.0 branding & avatar verified (speech modules removed).")
 
     # 7. Check Animated Startup Splash Screen
     assert "renderSplashScreen" in sim, "renderSplashScreen missing in simulator!"

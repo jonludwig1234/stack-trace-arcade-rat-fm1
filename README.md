@@ -1,51 +1,41 @@
 # ARCADE RAT · M-VAVE FM-1 Bare-Metal Custom Firmware & Arcade Synthesizer
 
-**ARCADE RAT (v1.0)** is a high-performance custom firmware and retro audio-visual workstation for the **M-VAVE FM-1** pocket FM synthesizer (JieLi AC791N / Dual-Core RISC-V DSP architecture).
+**ARCADE RAT (v2.0)** is a high-performance custom firmware and retro audio-visual workstation for the **M-VAVE FM-1** pocket FM synthesizer (JieLi AC791N / Dual-Core RISC-V DSP architecture).
 
 It transforms the pocket FM-1 synth into a full-fledged 80s arcade sound chip laboratory, tracker workstation, and playable retro arcade engine.
 
 ## 🌐 Live Web UI (GitHub Pages)
 
 - **Portal & Firmware Download:** https://jonludwig1234.github.io/stack-trace-arcade-rat-fm1/
-- **Web Simulator (8 Arcade Cores · 5 Synths · Tracker · Speech):** https://jonludwig1234.github.io/stack-trace-arcade-rat-fm1/web/fm1_pacman_preview.html
+- **Web Simulator (8 Arcade Cores · 5 Synths · Tracker · 14-Song Jukebox · 108 SFX):** https://jonludwig1234.github.io/stack-trace-arcade-rat-fm1/web/fm1_pacman_preview.html
 - **Firmware Configurator (93-Game Catalog & Key Mapping):** https://jonludwig1234.github.io/stack-trace-arcade-rat-fm1/web/configurator.html
 
 ---
 
-## 🎬 1080p Video Showcase & Sound Demo
+## 🎬 1080p60 Walkthrough Showcase & Sound Demo
 
-[![Watch ARCADE RAT v1.0 Firmware Showcase Video](web/demo_preview.gif)](https://github.com/jonludwig1234/stack-trace-arcade-rat-fm1/releases/download/v1.0.0/fm1_firmware_showcase_demo.mp4)
+[![Watch ARCADE RAT v2.0 Firmware Showcase Video](web/demo_preview.gif)](https://github.com/jonludwig1234/stack-trace-arcade-rat-fm1/releases/download/v2.0.0/fm1_firmware_showcase_demo.mp4)
 
 <div align="center">
 
-### ▶ **[Watch & Download Full 1080p Demo Video (MP4 · 40.8 MB)](https://github.com/jonludwig1234/stack-trace-arcade-rat-fm1/releases/download/v1.0.0/fm1_firmware_showcase_demo.mp4)**
-**[Direct Repo Media File (GitHub Player)](web/fm1_firmware_showcase_demo.mp4)** · **[Full Master Audio (24-bit WAV)](https://github.com/jonludwig1234/stack-trace-arcade-rat-fm1/releases/download/v1.0.0/commercial_master_audio.wav)** · **[BGM Soundtrack (WAV)](https://github.com/jonludwig1234/stack-trace-arcade-rat-fm1/releases/download/v1.0.0/demo_bgm_music.wav)**
+### ▶ **[Watch & Download Full 1080p Demo Video](https://github.com/jonludwig1234/stack-trace-arcade-rat-fm1/releases/download/v2.0.0/fm1_firmware_showcase_demo.mp4)**
+**[Direct Repo Media File (GitHub Player)](web/fm1_firmware_showcase_demo.mp4)** · **[Full Master Audio (24-bit WAV)](https://github.com/jonludwig1234/stack-trace-arcade-rat-fm1/releases/download/v2.0.0/commercial_master_audio.wav)** · **[BGM Soundtrack (WAV)](https://github.com/jonludwig1234/stack-trace-arcade-rat-fm1/releases/download/v2.0.0/demo_bgm_music.wav)**
 
 </div>
 
-### ⏱️ Video Chapters & Timestamp Guide
+### ⏱️ Video Chapters & Timestamp Guide (v2.0 Walkthrough · 5:45 @ 60 fps)
 | Timestamp | Chapter | Hardware & Audio Core Demonstrated |
 | :---: | :--- | :--- |
-| **`00:00`** | **Cold Boot & BIOS** | Z80 CPU Cold Boot Sequence & Namco WSG Pac-Man chime |
-| **`00:05`** | **Pac-Man (1980 · Namco)** | Namco 3-voice WSG siren, waka-waka, ghost eyes & fruit fanfare |
-| **`00:10`** | **Galaga (1981 · Namco)** | Dual Z80 bus, high-speed starfield scrolling, alien diving scream & explosive rumble |
-| **`00:16`** | **Donkey Kong (1981 · Nintendo)** | Intel 8035 microcontroller, 25M girder physics, hammer music & death fanfare |
-| **`00:22`** | **Frogger (1981 · Konami)** | Dual AY-3-8910 chiptune BGM polyphony, hop chirps & drowning splash |
-| **`00:28`** | **Asteroids (1979 · Atari)** | Atari vector drift, discrete dual-pitch heartbeat thrust & vector cannon |
-| **`00:33`** | **Tempest (1981 · Atari)** | 3D perspective warp, Superzapper discharge & Atari POKEY distortion sweeps |
-| **`00:38`** | **Crazy Climber (1980 · Nichibutsu)** | Dual AY-3-8910 PSG vertical climber, falling pot whistle & splat |
-| **`00:44`** | **Gyruss (1983 · Konami)** | 360° polar flight, 5x AY-3-8910 stereo PSG playing Bach's Toccata & Fugue |
-| **`00:49`** | **SFX Bank 1: Golden Age** | 27 authentic arcade sounds (Space Invaders, Galaxian, Defender) |
-| **`00:55`** | **SFX Bank 2: Nintendo 8-Bit** | 27 NES 2A03 APU square/noise synthesis sounds (Mario, Punch-Out) |
-| **`01:00`** | **SFX Bank 3: Atari Vector & Sci-Fi** | 27 Atari POKEY polyphonic synth & sci-fi laser burst sounds |
-| **`01:05`** | **SFX Bank 4: Konami & Sega FM** | 27 Dual AY-3-8910 & YM2151 FM arcade action sound effects |
-| **`01:10`** | **Speech ROMs: Berzerk** | TSI S14001A Speech Chip: *"Intruder Alert!"* & *"Coin Detected in Pocket!"* |
-| **`01:15`** | **Speech ROMs: Q\*bert & Sinistar** | Votrax SC-01 & Harris HC-55516 CVSD: *"@!#?@!"* & *"Beware, I Live!"* |
-| **`01:21`** | **Speech ROMs: Classics** | Wizard of Wor, Gorf (*"Long Live Gorf!"*) & Dragon's Lair authentic PCM |
-| **`01:28`** | **16-Step Tracker & Drum Synth** | TR-808 modeled analog kick, snare, hi-hats, claps with 8 factory patterns |
-| **`01:32`** | **NVRAM Leaderboard & Pro Deck** | Persistent High Scores, Universal Immortal God Mode & Stage Skip |
-| **`01:36`** | **Live Jukebox & Circuit Bending** | Chiptune album playback, real-time RAM glitch circuit bending & time machine |
-| **`01:42`** | **Production Certification** | Hermes QA Agent 24/24 test suite certified |
+| **`00:00`** | **Cold Open: Pocket Synth Running Bare-Metal Z80** | Z80 CPU Cold Boot Sequence & *Silicon Overture* 6-Op FM chorus drop |
+| **`00:08`** | **What's Inside Arcade Rat v2.0** | Portal hub, live 60Hz hardware simulator & zero-install firmware builder |
+| **`00:32`** | **Golden Age Arcade Engines** | Pac-Man (Namco WSG), Galaga (Dual Z80), Donkey Kong (Intel 8035), Frogger (Dual AY-3-8910) |
+| **`01:25`** | **Vector & Twin-Stick Engines** | Asteroids (vector thrust), Tempest (Atari POKEY), Gyruss (5x AY-3-8910 Bach Toccata), Crazy Climber |
+| **`02:05`** | **Rewind Time Machine & Live RAM Circuit-Bending** | Zero-allocation circular frame-buffer rewind, live RAM fault injection & 2× CRT zoom |
+| **`02:45`** | **5-Chip Live Synth & 16-Step Chiptune Tracker** | Unprocessed dry WebAudio auditions (WSG, AY-3-8910, POKEY, 2A03, 6-Op FM) + 16-step tracker |
+| **`03:35`** | **14-Song Multi-Section Jukebox & Silicon Overture A/B** | Note-for-note SMF-1 MIDI sequencer & Studio Dry→Wet A/B (`-14 LUFS`) switch at `04:02` |
+| **`04:25`** | **4-Bank Arcade Soundboard (108 Hardware SFX Pads)** | 4 banks × 27 synthesized SFX pads (Golden Age, Nintendo 8-Bit, Atari Vector, Konami & Sega FM) |
+| **`04:50`** | **Browser Firmware Configurator & Dual-Hardware Flash** | 8 verified ROM slots, twin-stick mapping & Rev 1 (Puya) / Rev 2 (UCUN) `.fwsc` export |
+| **`05:30`** | **Try It Live in Your Browser (Free & Open Source)** | Attract Tour across all 8 ROM cores & *Silicon Overture* Dm9 outro |
 
 ---
 
@@ -76,9 +66,9 @@ It transforms the pocket FM-1 synth into a full-fledged 80s arcade sound chip la
 4. **108-Key Arcade SFX Soundboard:**
    - 4 master banks with 27 silicone keys each (Golden Age, Nintendo 8-Bit, Atari Vector/Williams, Konami/Sega FM).
 
-5. **Vintage Arcade Speech ROM Shelf:**
-   - 8 authentic voice synthesis ROMs emulated (TSI S14001A, Votrax SC-01, Harris HC-55516 CVSD, and 8-bit Linear PCM).
-   - Features iconic voices from *Berzerk*, *Q*bert*, *Sinistar*, *Wizard of Wor*, *Gorf*, and *Dragon's Lair*.
+5. **14-Song Multi-Section MIDI Jukebox & Studio Masters:**
+   - 5 classic chip showcases plus 9 full 43–191 bar MIDI arrangements led by the 10-section flagship *Silicon Overture* (`142` BPM).
+   - Sample-accurate WebAudio SMF-1 playback matching the 320k wet studio MP3 renders note for note, including drums.
 
 6. **Tactical Hardware Deck & Visualizer:**
    - Real-time 30fps/60fps CRT monitor emulation on the 240×240 IPS panel.
@@ -91,7 +81,7 @@ It transforms the pocket FM-1 synth into a full-fledged 80s arcade sound chip la
 ## 🚀 Precompiled Firmware Download & Installation on M-VAVE FM-1
 
 ### Direct Precompiled `.fwsc` Binary (Ready to Flash)
-- **GitHub Release Asset:** [`arcade_rat_fm1.fwsc`](https://github.com/jonludwig1234/stack-trace-arcade-rat-fm1/releases/download/v1.0.0/arcade_rat_fm1.fwsc)
+- **GitHub Release Asset:** [`arcade_rat_fm1.fwsc`](https://github.com/jonludwig1234/stack-trace-arcade-rat-fm1/releases/download/v2.0.0/arcade_rat_fm1.fwsc)
 - **Repository Copies:** [`arcade_rat_fm1.fwsc`](arcade_rat_fm1.fwsc) & [`firmware/arcade_rat_fm1.fwsc`](firmware/arcade_rat_fm1.fwsc)
 - **Size:** `479,796` bytes (`app.bin` `441,448` B / `458,752` B AC791N flash image; `_MALLOC_SIZE` `196,748` B)
 - **Product Identity:** `FM-1_8000014` (Verified with `fm1_open/sdk/WebUpdate.js` `inspectPackage()`)
@@ -124,7 +114,7 @@ Compiles `fm1_open/app/*.c` + `src/*.c` via JieLi PI32v2 `clang.exe` / `pi32v2-l
 
 ## 🛡️ Dual-Hardware Compatibility: Old (Rev 1) & New (Rev 2) FM-1 Devices
 
-**Arcade Rat v1.0 is 100% verified and guaranteed compatible with BOTH Old and New M-VAVE FM-1 production batches.**
+**Arcade Rat v2.0 is 100% verified and guaranteed compatible with BOTH Old and New M-VAVE FM-1 production batches.**
 
 ### Hardware Difference Matrix
 | Specification | **Old FM-1 (Rev 1 / Batch 1)** | **New FM-1 (Rev 2 / Autumn 2026 Batch)** |

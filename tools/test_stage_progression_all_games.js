@@ -74,7 +74,7 @@ const sandbox = {
 vm.createContext(sandbox);
 vm.runInContext(jsCode, sandbox);
 
-// Hook SFX and Speech
+// Hook SFX and game cue callbacks
 vm.runInContext(`
   const origPlayArcadeSfx = playArcadeSfx;
   playArcadeSfx = function(name) {
@@ -127,7 +127,7 @@ vm.runInContext(`
     throw new Error('Crazy Climber failed Floor 50 Helicopter rescue!');
   }
 `, sandbox);
-console.log('   ✓ Crazy Climber: Floor 50 reached -> Helicopter docked -> CLIMB-WIN & "STEP IN" speech triggered!');
+console.log('   ✓ Crazy Climber: Floor 50 reached -> Helicopter docked -> CLIMB-WIN & "STEP IN" cue triggered!');
 
 // 3. Galaga Fleet Clear & Stage 3 Challenging Stage
 console.log('3. Testing Galaga Fleet Clear & Challenging Stage Progression...');

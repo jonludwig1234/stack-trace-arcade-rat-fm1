@@ -1,4 +1,4 @@
-# Arcade Rat v1.0 — User Manual
+# Arcade Rat v2.0 — User Manual
 
 ## Flashing Precompiled Firmware (`arcade_rat_fm1.fwsc`)
 

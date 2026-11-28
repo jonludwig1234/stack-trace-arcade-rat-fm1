@@ -4,7 +4,7 @@
  *   1. YouTube Walkthrough Demo (345.00s / 5:45):
  *      Multi-engine suite anchored by 09_silicon_overture, 01_error_404, 06_arcade_rat,
  *      and 04_refactoring stems + raw 5-chip WebAudio-equivalent dry auditions,
- *      rhythmic arcade SFX, reverse tape rewind, RAM glitch, and synthetic formant vocoder.
+ *      rhythmic 4-bank arcade SFX, reverse tape rewind, and RAM glitch.
  *   2. YouTube Short (44.00s, locked to 142 BPM):
  *      High-retention beat-locked cutdown of 09_silicon_overture with seamless loop wrap.
  *
@@ -142,7 +142,7 @@ function mixStemWindow(stems, srcStartSec, dstL, dstR, dstStartSec, durSec, opts
   }
 }
 
-// ---------------- Native WebAudio-Equivalent SFX, Raw Chips & Vocoder ----------------
+// ---------------- Native WebAudio-Equivalent SFX & Raw Chips ----------------
 function addOscSweep(dstL, dstR, startSec, durSec, f0, f1, type, amp, pan = 0, attackSec = 0.005) {
   const i0 = Math.floor(startSec * SR);
   const len = Math.floor(durSec * SR);
@@ -338,39 +338,6 @@ function addRawChipAudition(dstL, dstR, startSec) {
   }
 }
 
-function addSyntheticFormantVocoder(dstL, dstR, startSec, notes, stepDur) {
-  // 100% synthetic 3-formant robot chord sweeps (zero external ROM audio!)
-  const formants = [
-    [650, 1180, 2450],
-    [480, 1750, 2600],
-    [320, 920, 2250],
-    [540, 1980, 2850],
-  ];
-  notes.forEach((m, idx) => {
-    const f = m2f(m);
-    const fmt = formants[idx % formants.length];
-    const st = startSec + idx * stepDur;
-    const i0 = Math.floor(st * SR);
-    const len = Math.floor(stepDur * 0.92 * SR);
-    let ph = 0;
-    const [pL, pR] = panG((idx % 2 === 0 ? -0.18 : 0.18));
-    for (let j = 0; j < len && i0 + j < dstL.length; j++) {
-      const t = j / SR;
-      const u = j / len;
-      ph = (ph + f / SR) % 1;
-      const saw = 2 * ph - 1;
-      const formantMix =
-        0.50 * Math.sin(2 * Math.PI * fmt[0] * t) +
-        0.35 * Math.sin(2 * Math.PI * fmt[1] * t) +
-        0.20 * Math.sin(2 * Math.PI * fmt[2] * t);
-      const env = Math.sin(Math.PI * u) * 0.34;
-      const s = (saw * 0.45 + saw * formantMix * 0.55) * env;
-      dstL[i0 + j] += s * pL;
-      dstR[i0 + j] += s * pR;
-    }
-  });
-}
-
 function main() {
   console.log('1/3 Rendering separated multi-bus stems from project MIDI assets...');
   const overture = renderMidiToStems(path.join(MIDI_DIR, '09_silicon_overture.mid'), 'FM-1 6-Op + Arcade', 136);
@@ -449,15 +416,17 @@ function main() {
     fadeInSec: 0.02, fadeOutSec: 0.35, masterGain: 1.04,
   });
 
-  // 4:25..4:50 Ch 7: Soundboard Sparse Drum Bed + SFX Pads + Synthetic Formant Vocoder
+  // 4:25..4:50 Ch 7: 4-Bank 108-Pad Soundboard Showcase (Banks 1-4 SFX over sparse drum/bass pocket)
   mixStemWindow(refactoring, 36.0, wtL, wtR, 265.0, 25.3, {
-    drumG: 0.78, bassG: 0.35, melG: 0.12, padG: 0.15, wetG: 0.25, delG: 0.10,
+    drumG: 0.78, bassG: 0.38, melG: 0.14, padG: 0.16, wetG: 0.25, delG: 0.10,
     fadeInSec: 0.25, fadeOutSec: 0.35,
   });
-  ['boot', 'galaga', 'asteroids', 'tempest', 'gyruss', 'dk_jump', 'frogger', 'climber'].forEach((k, idx) =>
-    addArcadeSfx(wtL, wtR, k, 267.0 + idx * 1.45, 0.50, (idx % 2 === 0 ? -0.22 : 0.22))
+  [
+    'boot', 'waka', 'galaga', 'dk_jump', 'frogger', 'confirm',
+    'asteroids', 'tempest', 'gyruss', 'climber', 'galaga', 'asteroids', 'tempest', 'boot',
+  ].forEach((k, idx) =>
+    addArcadeSfx(wtL, wtR, k, 266.8 + idx * 1.55, 0.50, (idx % 2 === 0 ? -0.24 : 0.24))
   );
-  addSyntheticFormantVocoder(wtL, wtR, 279.2, [50, 53, 57, 62, 60, 57, 53, 50], 1.12);
 
   // 4:50..5:30 Ch 8: Configurator Walkthrough (04_refactoring clean FM bed)
   mixStemWindow(refactoring, 60.0, wtL, wtR, 290.0, 40.3, {

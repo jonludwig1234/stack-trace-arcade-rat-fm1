@@ -156,7 +156,7 @@ async function runE2E() {
           assert(nvramCheck && nvramCheck.includes('999990'), `NVRAM localStorage must record new high score, got: ${nvramCheck}`);
           console.log("   ✓ Live browser localStorage saved NVRAM high score record intact!");
 
-          console.log("\n7. Full DOM Click Sweep Across All Studio Tabs, Encoders, Jukebox, Tracker & Speech Cards...");
+          console.log("\n7. Full DOM Click Sweep Across All Studio Tabs, Encoders, Jukebox & Tracker...");
           const clickSweep = await evaluate(`
             (() => {
               const idsToClick = [
@@ -175,11 +175,10 @@ async function runE2E() {
                   clicked++;
                 }
               }
-              // Click through all 7 Studio Tabs
-              document.querySelectorAll('.studio-tab').forEach(t => { t.click(); clicked++; });
-              // Test Speech ROM tab & cards
-              setStudioTab('speech');
-              document.querySelectorAll('.speech-card').forEach(c => { c.click(); clicked++; });
+              // Click through all 6 Studio Tabs and verify tabSpeech is removed
+              const tabs = document.querySelectorAll('.studio-tab');
+              tabs.forEach(t => { t.click(); clicked++; });
+              const tabSpeechExists = Boolean(document.getElementById('tabSpeech') || document.getElementById('shelfSpeech'));
               // Test Synth QWERTY keydown/keyup in live DOM
               setMode('synth');
               if (liveSynth.arp && liveSynth.arp.active) toggleArp();
@@ -187,14 +186,16 @@ async function runE2E() {
               const synthActive = liveSynth.activeVoices.size;
               window.dispatchEvent(new KeyboardEvent('keyup', { key: 'z', bubbles: true }));
               const synthReleased = liveSynth.activeVoices.size;
-              return { clicked, synthActive, synthReleased, masterGainVal: masterGain ? masterGain.gain.value : -1 };
+              return { clicked, tabCount: tabs.length, tabSpeechExists, synthActive, synthReleased, masterGainVal: masterGain ? masterGain.gain.value : -1 };
             })()
           `);
-          assert(clickSweep && clickSweep.clicked >= 35, `Expected >= 35 DOM controls clicked, got: ${JSON.stringify(clickSweep)}`);
+          assert(clickSweep && clickSweep.clicked >= 28, `Expected >= 28 DOM controls clicked, got: ${JSON.stringify(clickSweep)}`);
+          assert.strictEqual(clickSweep.tabCount, 6, `Expected 6 studio tabs in v2.0, got: ${clickSweep.tabCount}`);
+          assert.strictEqual(clickSweep.tabSpeechExists, false, "Legacy #tabSpeech / #shelfSpeech must not exist in v2.0");
           assert.strictEqual(clickSweep.synthActive, 1, "Live DOM QWERTY keydown 'z' in synth mode must activate 1 voice");
           assert.strictEqual(clickSweep.synthReleased, 0, "Live DOM QWERTY keyup 'z' in synth mode must release voice");
           assert(clickSweep.masterGainVal > 0, "Live Web Audio masterGain must be active and > 0");
-          console.log(`   ✓ Clicked ${clickSweep.clicked} live DOM controls, tabs & cards + verified live Web Audio Synth & MasterGain!`);
+          console.log(`   ✓ Clicked ${clickSweep.clicked} live DOM controls & 6 tabs + verified live Web Audio Synth & MasterGain!`);
 
           console.log("\n7b. Testing Real Pointer Click + Space Jump & Edge Clamping in Donkey Kong...");
           await evaluate(`
