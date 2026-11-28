@@ -13,6 +13,7 @@ const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
 const { spawn } = require('child_process');
+const { parseMidi, classifyTrack } = require('./render_midi_wet_demos.cjs');
 
 const ROOT = path.resolve(__dirname, '..');
 const MIME = {
@@ -211,11 +212,14 @@ function startServer() {
     assert(fmPlaying.playing, 'Expected 04_refactoring to start live FM tracker playback on click');
     await clickReal('#btnShelfStop');
 
-    // 5. Click flagship original multi-section song #14 ("09_silicon_overture") & verify 10 sections, BRIDGE jump & live advance
-    await clickReal('#shelfSongPills .synth-chip-btn:nth-child(14)');
-    await new Promise((r) => setTimeout(r, 800));
+    // 5. Switch directly WHILE PLAYING from #9 ("04_refactoring") -> #14 ("09_silicon_overture"),
+    //    verify lookahead scheduler, live AnalyserNode RMS > 0.02, multi-voice VU, and BRIDGE jump
+    await clickReal('#shelfSongPills .synth-chip-btn:nth-child(9)');
+    await new Promise((r) => setTimeout(r, 350));
+    await clickReal('#shelfSongPills .synth-chip-btn:nth-child(14)'); // direct switch while playing!
+    await new Promise((r) => setTimeout(r, 700));
     await clickReal('#shelfSectionPills .synth-chip-btn:nth-child(8)'); // BRIDGE
-    await new Promise((r) => setTimeout(r, 450));
+    await new Promise((r) => setTimeout(r, 550));
     const overture = await evalJS(`(async () => {
       const song = DEMO_SONGS[demoPlayer.currentSongIdx];
       await ensureMidiLoaded(song);
@@ -227,6 +231,19 @@ function startServer() {
           setTimeout(done, 2500);
         });
       }
+      let peakRms = 0;
+      if (typeof analyserNode !== 'undefined' && analyserNode) {
+        const buf = new Uint8Array(analyserNode.fftSize);
+        for (let k = 0; k < 8; k++) {
+          analyserNode.getByteTimeDomainData(buf);
+          let acc = 0;
+          for (let i = 0; i < buf.length; i++) { const v = (buf[i] - 128) / 128; acc += v * v; }
+          peakRms = Math.max(peakRms, Math.sqrt(acc / buf.length));
+          await new Promise((r) => setTimeout(r, 30));
+        }
+      }
+      let activeVu = 0;
+      for (let i = 0; i < demoPlayer.vuLevels.length; i++) if (demoPlayer.vuLevels[i] > 0.05) activeVu++;
       const cached = demoPlayer.midiCache[song.id];
       return {
         id: song.id,
@@ -234,9 +251,14 @@ function startServer() {
         bpm: song.bpm,
         secCount: document.querySelectorAll('#shelfSectionPills .synth-chip-btn').length,
         totalSteps: cached ? cached.totalSteps : 0,
+        noteCount: cached ? cached.noteCount : 0,
+        drumCount: cached ? cached.drumCount : 0,
+        midiSchedulerActive: Boolean(demoPlayer.midiTimer),
         playing: demoPlayer.playing,
         stepAfterBridge: demoPlayer.step,
         activeSecName: song.sections && song.sections[demoPlayer.currentSectionIdx] ? song.sections[demoPlayer.currentSectionIdx].name : '',
+        peakRms: Number(peakRms.toFixed(4)),
+        activeVu,
         mp3Src: mp3.getAttribute('src'),
         readyState: mp3.readyState,
         duration: Math.round(mp3.duration || 0),
@@ -249,7 +271,11 @@ function startServer() {
     assert.strictEqual(overture.bpm, 142);
     assert.strictEqual(overture.secCount, 10);
     assert.strictEqual(overture.totalSteps, 1280);
-    assert(overture.playing, 'Expected SILICON OVERTURE to play cleanly');
+    assert.strictEqual(overture.noteCount, 3443);
+    assert.strictEqual(overture.drumCount, 1038);
+    assert(overture.playing && overture.midiSchedulerActive, 'Expected SILICON OVERTURE lookahead MIDI scheduler to be running');
+    assert(overture.peakRms > 0.02, `Expected live WebAudio AnalyserNode RMS > 0.02, got ${overture.peakRms}`);
+    assert(overture.activeVu >= 3, `Expected >= 3 active simultaneous VU channels, got ${overture.activeVu}`);
     assert(overture.stepAfterBridge >= 896 && overture.stepAfterBridge < 1024, `Expected step inside BRIDGE [896..1023], got ${overture.stepAfterBridge}`);
     assert.strictEqual(overture.activeSecName, 'BRIDGE');
     assert.strictEqual(overture.mp3Src, 'audio/demos/09_silicon_overture_wet.mp3');
@@ -263,7 +289,15 @@ function startServer() {
     }
     await clickReal('#btnShelfStop');
 
-    // 6. Verify HTTP 200 on all 9 installed .mid and 9 _wet.mp3 assets
+    // 6. Verify 100% Note-for-Note & Drum-Count Parity across ALL 9 MIDI demos vs render_midi_wet_demos.cjs
+    const browserTotals = await evalJS(`(async () => {
+      const out = {};
+      for (const s of DEMO_SONGS.filter((x) => x.midiUrl)) {
+        const parsed = await ensureMidiLoaded(s);
+        out[s.id] = parsed ? { noteCount: parsed.noteCount, drumCount: parsed.drumCount } : null;
+      }
+      return out;
+    })()`);
     const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'web/audio/demos/MANIFEST.json'), 'utf8'));
     assert.strictEqual(manifest.demos.length, 9, 'Expected 9 demos in web/audio/demos/MANIFEST.json');
     for (const d of manifest.demos) {
@@ -273,7 +307,19 @@ function startServer() {
       ]);
       assert.strictEqual(rMp3.status, 200, `Missing HTTP 200 for ${d.id}_wet.mp3`);
       assert.strictEqual(rMid.status, 200, `Missing HTTP 200 for ${d.id}.mid`);
+
+      const wetMidi = parseMidi(path.join(ROOT, d.midi));
+      let wetNotes = 0, wetDrums = 0;
+      for (const t of wetMidi.tracks) {
+        wetNotes += t.notes.length;
+        if (classifyTrack(t.trackName, t.notes).bus === 'drums') wetDrums += t.notes.length;
+      }
+      const bStats = browserTotals[d.id];
+      assert(bStats, `Browser failed to load ${d.id}`);
+      assert.strictEqual(bStats.noteCount, wetNotes, `Note-count mismatch on ${d.id}: browser=${bStats.noteCount} vs wet=${wetNotes}`);
+      assert.strictEqual(bStats.drumCount, wetDrums, `Drum-count mismatch on ${d.id}: browser=${bStats.drumCount} vs wet=${wetDrums}`);
     }
+    console.log('✓ Verified 100% note-for-note & percussion parity across all 9 MIDI demos vs wet master renderer!');
 
     // 7. Check mobile 390x844 overflow with Jukebox MIDI media + sections bars open
     await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });

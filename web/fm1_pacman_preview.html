@@ -5717,6 +5717,7 @@ cpu.reset();
 
 // Web Audio API & DSP Chain
 let audioCtx = null, filterNode = null, delayNode = null, feedbackNode = null, delaySendNode = null, masterGain = null, analyserNode = null;
+let jukeMasterBus = null, jukeDelayL = null, jukeDelayR = null;
 let noiseBuffer = null;
 
 function initAudio() {
@@ -5761,6 +5762,32 @@ function initAudio() {
   filterNode.connect(masterGain);
   masterGain.connect(analyserNode);
   analyserNode.connect(audioCtx.destination);
+
+  // Dedicated stereo compressor + ping-pong delay bus for full multi-voice MIDI Jukebox playback
+  if (typeof audioCtx.createDynamicsCompressor === 'function') {
+    jukeMasterBus = audioCtx.createDynamicsCompressor();
+    jukeMasterBus.threshold.value = -14;
+    jukeMasterBus.knee.value = 12;
+    jukeMasterBus.ratio.value = 4;
+    jukeMasterBus.attack.value = 0.004;
+    jukeMasterBus.release.value = 0.14;
+  } else {
+    jukeMasterBus = audioCtx.createGain();
+  }
+  jukeMasterBus.connect(masterGain);
+
+  jukeDelayL = audioCtx.createDelay(1.5);
+  jukeDelayR = audioCtx.createDelay(1.5);
+  jukeDelayL.delayTime.value = 0.28;
+  jukeDelayR.delayTime.value = 0.37;
+  const jukeFbL = audioCtx.createGain(), jukeFbR = audioCtx.createGain(), jukeDelRet = audioCtx.createGain();
+  jukeFbL.gain.value = 0.24;
+  jukeFbR.gain.value = 0.24;
+  jukeDelRet.gain.value = 0.22;
+  jukeDelayL.connect(jukeFbR); jukeFbR.connect(jukeDelayR);
+  jukeDelayR.connect(jukeFbL); jukeFbL.connect(jukeDelayL);
+  jukeDelayL.connect(jukeDelRet); jukeDelayR.connect(jukeDelRet);
+  jukeDelRet.connect(jukeMasterBus);
 
   // Aux delay send chain (only audible when knob 3 / feedback is dialed in)
   filterNode.connect(delaySendNode);
@@ -8286,14 +8313,20 @@ function playArcadeSfx(name) {
 }
 
 // -------------------------------------------------------------------------
-// MULTI-ENGINE DEMO SONGS JUKEBOX ENGINE (FULL MULTI-SECTION SMF SEQUENCER)
+// MULTI-ENGINE DEMO SONGS JUKEBOX ENGINE (EXACT SMF-1 LOOKAHEAD SEQUENCER)
 // -------------------------------------------------------------------------
 const demoPlayer = {
   currentSongIdx: 0,
   playing: false,
   step: 0,
   timer: null,
+  midiTimer: null,
+  playToken: 0,
+  songTimeSec: 0,
+  songStartCtxTime: 0,
+  nextEventIdx: 0,
   activeVoices: [],
+  activeNodes: [],
   vuLevels: new Float32Array(15), // up to 15 channels
   midiCache: {},
   currentSectionIdx: 0,
@@ -8317,7 +8350,29 @@ function getActiveSectionIndex(song, step) {
   return song.sections.length - 1;
 }
 
-function parseMidiToSteps(arrayBuffer, song) {
+function classifyMidiTrack(name, trkNotes) {
+  const low = String(name || '').toLowerCase();
+  const isDrum = trkNotes.some((x) => x.ch === 9 || x.bank === 127) ||
+    /(kick|snare|hat|perc|ghost|open|drum|rim)/.test(low);
+  if (isDrum) return { bus: 'drums', role: 'drum', pan: 0, vol: 1.0, del: 0.04 };
+
+  if (/bassIntro|acid/.test(name)) return { bus: 'bass', role: 'acid', pan: 0, vol: 0.34, del: 0.08 };
+  if (/bass/.test(low)) return { bus: 'bass', role: 'bass', pan: 0, vol: 0.36, del: 0.03 };
+  if (/pad|drone/.test(low)) return { bus: 'pads', role: 'pad', pan: 0.08, vol: 0.16, del: 0.16 };
+  if (/bellarp/i.test(low)) return { bus: 'melodic', role: 'bellArp', pan: -0.34, vol: 0.18, del: 0.36 };
+  if (/arphigh/i.test(low)) return { bus: 'melodic', role: 'arpHigh', pan: 0.36, vol: 0.15, del: 0.32 };
+  if (/arp/.test(low)) return { bus: 'melodic', role: 'arp', pan: -0.26, vol: 0.17, del: 0.28 };
+  if (/zap/.test(low)) return { bus: 'melodic', role: 'zap', pan: 0.30, vol: 0.19, del: 0.38 };
+  if (/chordstab|bridge/.test(low)) return { bus: 'melodic', role: 'chordStab', pan: -0.18, vol: 0.22, del: 0.24 };
+  if (/highhook/.test(low)) return { bus: 'melodic', role: 'hook', pan: 0.24, vol: 0.20, del: 0.32 };
+  if (/solo|lead|hook|riff|block|reed|updown/.test(low)) {
+    return { bus: 'melodic', role: 'hook', pan: 0.10, vol: 0.24, del: 0.26 };
+  }
+  if (/turn|chorus/.test(low)) return { bus: 'melodic', role: 'chorus', pan: -0.14, vol: 0.20, del: 0.28 };
+  return { bus: 'melodic', role: 'hook', pan: 0.05, vol: 0.20, del: 0.22 };
+}
+
+function parseMidiToTimeline(arrayBuffer, song) {
   const bytes = new Uint8Array(arrayBuffer);
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   if (bytes.length < 14 || String.fromCharCode(bytes[0], bytes[1], bytes[2], bytes[3]) !== 'MThd') {
@@ -8328,15 +8383,8 @@ function parseMidiToSteps(arrayBuffer, song) {
   const tpq = view.getUint16(12, false) || 480;
   const stepTicks = Math.max(1, tpq / 4);
   let pos = 8 + hdrLen;
-  let tempoUs = Math.round(60000000 / Math.max(1, (song && song.bpm) || 128));
-  let maxTick = 0;
-  const stepEvents = {};
-  const nameToIdx = {};
-  if (song && Array.isArray(song.trackNames)) {
-    song.trackNames.forEach((n, i) => { nameToIdx[String(n).toLowerCase()] = i % 15; });
-  }
-  const drumRe = /(kick|snare|hat|perc|ghost|open|drum|rim)/i;
-  let logicalTrk = 0;
+  const tempoEvents = [];
+  const rawTracks = [];
 
   function readVlq(end) {
     let v = 0;
@@ -8356,12 +8404,13 @@ function parseMidiToSteps(arrayBuffer, song) {
     let tick = 0;
     let running = 0;
     let trkName = `Track ${t}`;
+    const program = new Uint8Array(16);
+    const bank = new Uint8Array(16);
     const active = new Map();
     const notes = [];
 
     while (pos < end) {
       tick += readVlq(end);
-      if (tick > maxTick) maxTick = tick;
       if (pos >= end) break;
       let st = bytes[pos];
       if (st < 0x80) {
@@ -8381,7 +8430,8 @@ function parseMidiToSteps(arrayBuffer, song) {
           for (let k = mStart; k < pos; k++) s += String.fromCharCode(bytes[k]);
           trkName = s.trim() || trkName;
         } else if (mtype === 0x51 && mlen === 3 && mStart + 3 <= bytes.length) {
-          tempoUs = (bytes[mStart] << 16) | (bytes[mStart + 1] << 8) | bytes[mStart + 2];
+          const usPerBeat = (bytes[mStart] << 16) | (bytes[mStart + 1] << 8) | bytes[mStart + 2];
+          tempoEvents.push({ tick, usPerBeat });
         } else if (mtype === 0x2f) {
           break;
         }
@@ -8393,50 +8443,106 @@ function parseMidiToSteps(arrayBuffer, song) {
         const ch = st & 0x0f;
         const d1 = pos < end ? bytes[pos++] : 0;
         const d2 = (ev === 0xc0 || ev === 0xd0) ? 0 : (pos < end ? bytes[pos++] : 0);
-        if (ev === 0x90 && d2 > 0) {
+        if (ev === 0xb0) {
+          if (d1 === 0) bank[ch] = d2;
+        } else if (ev === 0xc0) {
+          program[ch] = d1;
+        } else if (ev === 0x90 && d2 > 0) {
           const key = `${ch}:${d1}`;
           if (!active.has(key)) active.set(key, []);
-          active.get(key).push({ tick, ch, note: d1, vel: d2 });
+          active.get(key).push({ tick, ch, note: d1, vel: d2, bank: bank[ch] });
         } else if (ev === 0x80 || (ev === 0x90 && d2 === 0)) {
           const key = `${ch}:${d1}`;
           const stack = active.get(key);
           if (stack && stack.length > 0) {
             const on = stack.shift();
-            notes.push({ startTick: on.tick, endTick: Math.max(on.tick + 1, tick), ch: on.ch, note: on.note, vel: on.vel });
+            notes.push({ startTick: on.tick, endTick: Math.max(on.tick + 1, tick), ch: on.ch, note: on.note, vel: on.vel, bank: on.bank });
           }
         }
       }
     }
     for (const stack of active.values()) {
       for (const on of stack) {
-        notes.push({ startTick: on.tick, endTick: on.tick + stepTicks * 2, ch: on.ch, note: on.note, vel: on.vel });
+        notes.push({ startTick: on.tick, endTick: on.tick + tpq / 2, ch: on.ch, note: on.note, vel: on.vel, bank: on.bank });
       }
     }
     pos = end;
-    if (notes.length > 0) {
-      const low = trkName.toLowerCase();
-      const mapped = Object.prototype.hasOwnProperty.call(nameToIdx, low) ? nameToIdx[low] : (logicalTrk % 15);
-      const isDrumName = drumRe.test(low);
-      for (let i = 0; i < notes.length; i++) {
-        const n = notes[i];
-        const step = Math.round(n.startTick / stepTicks);
-        const durSteps = Math.max(1, Math.min(32, Math.round((n.endTick - n.startTick) / stepTicks)));
-        const vol = Math.max(1, Math.min(15, Math.round((n.vel / 127) * 15)));
-        const fx = (n.ch === 9 || isDrumName) ? 1 : 0;
-        if (!stepEvents[step]) stepEvents[step] = [];
-        stepEvents[step].push([mapped, n.note, vol, mapped % 4, fx, durSteps]);
-      }
-      logicalTrk++;
-    }
+    if (notes.length > 0) rawTracks.push({ trkName, notes });
   }
 
+  tempoEvents.sort((a, b) => a.tick - b.tick);
+  const fallbackUs = Math.round(60000000 / Math.max(1, (song && song.bpm) || 128));
+  if (tempoEvents.length === 0 || tempoEvents[0].tick > 0) {
+    tempoEvents.unshift({ tick: 0, usPerBeat: tempoEvents.length > 0 ? tempoEvents[0].usPerBeat : fallbackUs });
+  }
+  const segments = [];
+  let accSec = 0, lastTick = 0, curUs = tempoEvents[0].usPerBeat;
+  for (let i = 0; i < tempoEvents.length; i++) {
+    const te = tempoEvents[i];
+    accSec += ((te.tick - lastTick) / tpq) * (curUs / 1e6);
+    segments.push({ tick: te.tick, sec: accSec, usPerBeat: te.usPerBeat });
+    lastTick = te.tick;
+    curUs = te.usPerBeat;
+  }
+  const tickToSec = (tk) => {
+    let lo = 0, hi = segments.length - 1, idx = 0;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      if (segments[mid].tick <= tk) { idx = mid; lo = mid + 1; } else hi = mid - 1;
+    }
+    const seg = segments[idx];
+    return seg.sec + ((tk - seg.tick) / tpq) * (seg.usPerBeat / 1e6);
+  };
+
+  const nameToIdx = {};
+  if (song && Array.isArray(song.trackNames)) {
+    song.trackNames.forEach((n, i) => { nameToIdx[String(n).toLowerCase()] = i % 15; });
+  }
+
+  let maxEndSec = 0, maxTick = 0, drumCount = 0;
+  const timelineNotes = [];
+  rawTracks.forEach((rt, logicalTrk) => {
+    const low = rt.trkName.toLowerCase();
+    const trkIdx = Object.prototype.hasOwnProperty.call(nameToIdx, low) ? nameToIdx[low] : (logicalTrk % 15);
+    const cfg = classifyMidiTrack(rt.trkName, rt.notes);
+    for (let i = 0; i < rt.notes.length; i++) {
+      const n = rt.notes[i];
+      const s = tickToSec(n.startTick);
+      const e = tickToSec(n.endTick);
+      if (e > maxEndSec) maxEndSec = e;
+      if (n.endTick > maxTick) maxTick = n.endTick;
+      if (cfg.bus === 'drums') drumCount++;
+      timelineNotes.push({
+        startSec: s,
+        durSec: Math.max(0.03, e - s),
+        step: Math.round(n.startTick / stepTicks),
+        trkIdx,
+        bus: cfg.bus,
+        role: cfg.role,
+        pan: cfg.pan,
+        volScale: cfg.vol,
+        del: cfg.del,
+        note: n.note,
+        vel: n.vel,
+        ch: n.ch,
+        bank: n.bank
+      });
+    }
+  });
+  timelineNotes.sort((a, b) => (a.startSec - b.startSec) || (a.trkIdx - b.trkIdx));
+
+  const bpm = Math.round(60000000 / Math.max(1, segments[0].usPerBeat));
   const parsedBars = Math.max(1, Math.ceil((maxTick + 1) / (stepTicks * 16)));
   const totalSteps = Math.max((song && song.totalSteps) || 0, parsedBars * 16);
+  const gridDurSec = (totalSteps * 60) / (Math.max(1, bpm) * 4);
   return {
     totalSteps,
-    bpm: Math.round(60000000 / Math.max(1, tempoUs)),
-    trackCount: Math.max(1, logicalTrk),
-    stepEvents
+    durationSec: Math.max(maxEndSec + 0.18, gridDurSec),
+    bpm,
+    trackCount: Math.max(1, rawTracks.length),
+    noteCount: timelineNotes.length,
+    drumCount,
+    notes: timelineNotes
   };
 }
 
@@ -8449,7 +8555,7 @@ async function ensureMidiLoaded(song) {
     const resp = await fetch(song.midiUrl);
     if (!resp.ok) return null;
     const buf = await resp.arrayBuffer();
-    const parsed = parseMidiToSteps(buf, song);
+    const parsed = parseMidiToTimeline(buf, song);
     demoPlayer.midiCache[song.id] = parsed;
     return parsed;
   } catch (_e) {
@@ -8457,6 +8563,26 @@ async function ensureMidiLoaded(song) {
   } finally {
     if (demoPlayer.loadingSongId === song.id) demoPlayer.loadingSongId = null;
   }
+}
+
+function stopActiveDemoVoices() {
+  if (!Array.isArray(demoPlayer.activeNodes)) return;
+  for (let i = 0; i < demoPlayer.activeNodes.length; i++) {
+    const item = demoPlayer.activeNodes[i];
+    try { if (item && item.node && typeof item.node.stop === 'function') item.node.stop(); } catch (_e) {}
+    try { if (item && item.node && typeof item.node.disconnect === 'function') item.node.disconnect(); } catch (_e) {}
+  }
+  demoPlayer.activeNodes = [];
+}
+
+function findEventIndexAtSec(notes, sec) {
+  let lo = 0, hi = notes.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (notes[mid].startSec < sec) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo;
 }
 
 function populateSectionPills(song) {
@@ -8483,8 +8609,14 @@ function jumpDemoSection(secIdx) {
   const song = DEMO_SONGS[demoPlayer.currentSongIdx];
   if (!song || !Array.isArray(song.sections) || secIdx < 0 || secIdx >= song.sections.length) return;
   const sec = song.sections[secIdx];
+  stopActiveDemoVoices();
   demoPlayer.step = sec.startStep || 0;
   demoPlayer.currentSectionIdx = secIdx;
+  const startSec = typeof sec.startSec === 'number' ? sec.startSec : ((demoPlayer.step * 60) / (Math.max(1, song.bpm) * 4));
+  demoPlayer.songTimeSec = startSec;
+  if (audioCtx) demoPlayer.songStartCtxTime = audioCtx.currentTime - startSec;
+  const cached = song.id && demoPlayer.midiCache[song.id];
+  if (cached && cached.notes) demoPlayer.nextEventIdx = findEventIndexAtSec(cached.notes, startSec);
   const mp3El = document.getElementById('jukeMp3Player');
   if (mp3El && typeof sec.startSec === 'number' && mp3El.readyState >= 1) {
     try { mp3El.currentTime = sec.startSec; } catch (_e) {}
@@ -8510,6 +8642,12 @@ function initDemoJukebox() {
 
 function selectDemoSong(idx) {
   const safeIdx = ((idx % DEMO_SONGS.length) + DEMO_SONGS.length) % DEMO_SONGS.length;
+  const wasPlaying = demoPlayer.playing;
+  demoPlayer.playToken++;
+  if (demoPlayer.timer) { clearTimeout(demoPlayer.timer); demoPlayer.timer = null; }
+  if (demoPlayer.midiTimer) { clearTimeout(demoPlayer.midiTimer); demoPlayer.midiTimer = null; }
+  stopActiveDemoVoices();
+
   demoPlayer.currentSongIdx = safeIdx;
   if (typeof currentDemoIdx !== 'undefined') currentDemoIdx = safeIdx;
   document.querySelectorAll('.song-pill').forEach((p, i) => p.classList.toggle('active', i === safeIdx));
@@ -8517,10 +8655,15 @@ function selectDemoSong(idx) {
   const mp3El = document.getElementById('jukeMp3Player');
   if (mp3El && typeof mp3El.pause === 'function' && !mp3El.paused) mp3El.pause();
   demoPlayer.step = 0;
+  demoPlayer.songTimeSec = 0;
+  demoPlayer.nextEventIdx = 0;
   demoPlayer.currentSectionIdx = 0;
+  demoPlayer.vuLevels.fill(0);
   const song = DEMO_SONGS[safeIdx] || DEMO_SONGS[0];
   populateSectionPills(song);
-  if (song && song.midiUrl && !demoPlayer.midiCache[song.id]) {
+  if (wasPlaying) {
+    startDemoPlayback();
+  } else if (song && song.midiUrl && !demoPlayer.midiCache[song.id]) {
     ensureMidiLoaded(song).then((parsed) => {
       if (parsed && demoPlayer.currentSongIdx === safeIdx) updateJukeboxUI();
     });
@@ -8576,7 +8719,36 @@ function updateJukeboxUI() {
   }
 }
 
-async function playDemoSong(songIdx) {
+async function startDemoPlayback() {
+  const token = ++demoPlayer.playToken;
+  const targetIdx = demoPlayer.currentSongIdx;
+  const song = DEMO_SONGS[targetIdx];
+  if (!song) return;
+
+  let cached = song.id && demoPlayer.midiCache[song.id];
+  if (song.midiUrl && !cached && typeof fetch === 'function') {
+    cached = await ensureMidiLoaded(song);
+    if (!demoPlayer.playing || demoPlayer.playToken !== token || demoPlayer.currentSongIdx !== targetIdx) return;
+  }
+
+  if (cached && cached.notes && cached.notes.length > 0 && audioCtx) {
+    const stepSec = 60 / (Math.max(1, song.bpm) * 4);
+    const resumeSec = demoPlayer.songTimeSec > 0 ? demoPlayer.songTimeSec : (demoPlayer.step * stepSec);
+    demoPlayer.songTimeSec = resumeSec;
+    demoPlayer.songStartCtxTime = audioCtx.currentTime - resumeSec;
+    demoPlayer.nextEventIdx = findEventIndexAtSec(cached.notes, resumeSec);
+    if (jukeDelayL && jukeDelayR) {
+      const beatSec = 60 / Math.max(60, song.bpm);
+      jukeDelayL.delayTime.setValueAtTime(beatSec * 0.75, audioCtx.currentTime);
+      jukeDelayR.delayTime.setValueAtTime(beatSec, audioCtx.currentTime);
+    }
+    tickMidiScheduler();
+  } else {
+    scheduleDemoTick();
+  }
+}
+
+function playDemoSong(songIdx) {
   initAudio();
   if (songIdx !== undefined && typeof selectDemoSong === 'function') {
     selectDemoSong(songIdx);
@@ -8585,30 +8757,27 @@ async function playDemoSong(songIdx) {
   if (mp3El && typeof mp3El.pause === 'function' && !mp3El.paused) mp3El.pause();
   if (demoPlayer.playing) return;
   demoPlayer.playing = true;
-  const targetIdx = demoPlayer.currentSongIdx;
   const btnPlay = document.getElementById('btnJukePlay');
   if (btnPlay) { btnPlay.textContent = '⏸ PAUSE'; btnPlay.classList.add('playing'); }
   const jukeSt = document.getElementById('jukeStatus');
   if (jukeSt) jukeSt.textContent = 'PLAYING';
   const shelfSt = document.getElementById('shelfJukeStatus');
   if (shelfSt) shelfSt.textContent = 'PLAYING';
-
-  const song = DEMO_SONGS[targetIdx];
-  if (song && song.midiUrl && !demoPlayer.midiCache[song.id] && typeof fetch === 'function') {
-    await ensureMidiLoaded(song);
-    if (!demoPlayer.playing || demoPlayer.currentSongIdx !== targetIdx) return;
-  }
-  if (demoPlayer.timer) clearTimeout(demoPlayer.timer);
-  scheduleDemoTick();
+  startDemoPlayback();
 }
 
 function pauseDemoSong() {
   demoPlayer.playing = false;
+  demoPlayer.playToken++;
   if (demoPlayer.timer) clearTimeout(demoPlayer.timer);
+  if (demoPlayer.midiTimer) clearTimeout(demoPlayer.midiTimer);
   demoPlayer.timer = null;
-  document.getElementById('btnJukePlay').textContent = '▶ PLAY SONG';
-  document.getElementById('btnJukePlay').classList.remove('playing');
-  document.getElementById('jukeStatus').textContent = 'PAUSED';
+  demoPlayer.midiTimer = null;
+  stopActiveDemoVoices();
+  const btnPlay = document.getElementById('btnJukePlay');
+  if (btnPlay) { btnPlay.textContent = '▶ PLAY SONG'; btnPlay.classList.remove('playing'); }
+  const jukeSt = document.getElementById('jukeStatus');
+  if (jukeSt) jukeSt.textContent = 'PAUSED';
   const shelfSt = document.getElementById('shelfJukeStatus');
   if (shelfSt) shelfSt.textContent = 'PAUSED';
 }
@@ -8616,52 +8785,79 @@ function pauseDemoSong() {
 function stopDemoSong() {
   pauseDemoSong();
   demoPlayer.step = 0;
+  demoPlayer.songTimeSec = 0;
+  demoPlayer.nextEventIdx = 0;
   demoPlayer.currentSectionIdx = 0;
   demoPlayer.vuLevels.fill(0);
-  document.getElementById('jukeStatus').textContent = 'STOPPED';
+  const jukeSt = document.getElementById('jukeStatus');
+  if (jukeSt) jukeSt.textContent = 'STOPPED';
   const shelfSt = document.getElementById('shelfJukeStatus');
   if (shelfSt) shelfSt.textContent = 'STOPPED';
   updateJukeboxUI();
+}
+
+function tickMidiScheduler() {
+  if (!demoPlayer.playing) return;
+  const song = DEMO_SONGS[demoPlayer.currentSongIdx];
+  const cached = song && song.id && demoPlayer.midiCache[song.id];
+  if (!song || !cached || !cached.notes) return;
+
+  const now = audioCtx.currentTime;
+  if (demoPlayer.activeNodes.length > 0) {
+    demoPlayer.activeNodes = demoPlayer.activeNodes.filter((item) => item.stopTime > now);
+  }
+  for (let i = 0; i < demoPlayer.vuLevels.length; i++) demoPlayer.vuLevels[i] *= 0.78;
+
+  let curSongSec = now - demoPlayer.songStartCtxTime;
+  if (curSongSec >= cached.durationSec) {
+    curSongSec = 0;
+    demoPlayer.songStartCtxTime = now;
+    demoPlayer.nextEventIdx = 0;
+  }
+  demoPlayer.songTimeSec = curSongSec;
+
+  const lookaheadEnd = curSongSec + 0.14;
+  while (demoPlayer.nextEventIdx < cached.notes.length && cached.notes[demoPlayer.nextEventIdx].startSec <= lookaheadEnd) {
+    const ev = cached.notes[demoPlayer.nextEventIdx];
+    const when = Math.max(now, demoPlayer.songStartCtxTime + ev.startSec);
+    if (ev.bus === 'drums') {
+      playMidiDrumVoice(ev, when);
+    } else {
+      playMidiTonalVoice(song.chipType, ev, when);
+    }
+    const vuIdx = ev.trkIdx % demoPlayer.vuLevels.length;
+    demoPlayer.vuLevels[vuIdx] = Math.max(demoPlayer.vuLevels[vuIdx], ev.vel / 127.0);
+    demoPlayer.nextEventIdx++;
+  }
+
+  const totalSteps = cached.totalSteps || 64;
+  demoPlayer.step = Math.min(totalSteps - 1, Math.max(0, Math.floor((curSongSec * song.bpm * 4) / 60)));
+  const nextSec = getActiveSectionIndex(song, demoPlayer.step);
+  if (nextSec >= 0) demoPlayer.currentSectionIdx = nextSec;
+  updateJukeboxUI();
+
+  demoPlayer.midiTimer = setTimeout(tickMidiScheduler, 25);
 }
 
 function scheduleDemoTick() {
   if (!demoPlayer.playing) return;
   const song = DEMO_SONGS[demoPlayer.currentSongIdx];
   if (!song) return;
-  const stepMs = (60000 / song.bpm) / 4; // 16th note step in ms
-  const cached = song.id && demoPlayer.midiCache[song.id];
+  const stepMs = (60000 / song.bpm) / 4;
   const totalSteps = getSongTotalSteps(song);
-
-  // Trigger all voices for current step
   const now = audioCtx.currentTime;
-  if (cached && cached.stepEvents) {
-    for (let i = 0; i < demoPlayer.vuLevels.length; i++) demoPlayer.vuLevels[i] *= 0.55;
-    const evts = cached.stepEvents[demoPlayer.step];
-    if (evts && evts.length > 0) {
-      const polyScale = evts.length > 4 ? Math.min(1, 3.2 / Math.sqrt(evts.length)) : 1.0;
-      for (let i = 0; i < evts.length; i++) {
-        const [trkIdx, note, vol, inst, fx, durSteps] = evts[i];
-        if (note > 0 && vol > 0) {
-          const vuIdx = trkIdx % demoPlayer.vuLevels.length;
-          demoPlayer.vuLevels[vuIdx] = Math.max(demoPlayer.vuLevels[vuIdx], vol / 15.0);
-          playTrackNote(song.chipType, trkIdx, note, vol, inst, fx, ((durSteps || 1) * stepMs) / 1000, now, polyScale);
-        }
-      }
+
+  song.tracks.forEach((track, trkIdx) => {
+    const stepData = track[demoPlayer.step % track.length];
+    if (!stepData) return;
+    const [note, vol, inst, fx] = stepData;
+    if (note > 0 && vol > 0) {
+      demoPlayer.vuLevels[trkIdx] = vol / 15.0;
+      playTrackNote(song.chipType, trkIdx, note, vol, inst, fx, stepMs / 1000, now, 1.0);
+    } else {
+      demoPlayer.vuLevels[trkIdx] *= 0.5;
     }
-  } else {
-    song.tracks.forEach((track, trkIdx) => {
-      const stepData = track[demoPlayer.step % track.length];
-      if (!stepData) return;
-      const [note, vol, inst, fx] = stepData;
-      
-      if (note > 0 && vol > 0) {
-        demoPlayer.vuLevels[trkIdx] = vol / 15.0;
-        playTrackNote(song.chipType, trkIdx, note, vol, inst, fx, stepMs / 1000, now, 1.0);
-      } else {
-        demoPlayer.vuLevels[trkIdx] *= 0.5;
-      }
-    });
-  }
+  });
 
   demoPlayer.step = (demoPlayer.step + 1) % totalSteps;
   const nextSec = getActiveSectionIndex(song, demoPlayer.step);
@@ -8669,6 +8865,256 @@ function scheduleDemoTick() {
   updateJukeboxUI();
 
   demoPlayer.timer = setTimeout(scheduleDemoTick, stepMs);
+}
+
+function connectJukeVoice(srcGain, panVal, delAmt) {
+  const dest = jukeMasterBus || filterNode;
+  if (typeof audioCtx.createStereoPanner === 'function' && Math.abs(panVal) > 0.01) {
+    const panner = audioCtx.createStereoPanner();
+    panner.pan.value = Math.max(-1, Math.min(1, panVal));
+    srcGain.connect(panner);
+    panner.connect(dest);
+  } else {
+    srcGain.connect(dest);
+  }
+  if (delAmt > 0 && jukeDelayL && jukeDelayR) {
+    const dSend = audioCtx.createGain();
+    dSend.gain.value = delAmt * 0.45;
+    srcGain.connect(dSend);
+    dSend.connect(panVal >= 0 ? jukeDelayL : jukeDelayR);
+  }
+}
+
+function trackDemoNode(node, stopTime) {
+  demoPlayer.activeNodes.push({ node, stopTime });
+}
+
+function playMidiDrumVoice(ev, startTime) {
+  const vel = ev.vel / 127.0;
+  const note = ev.note;
+  const dest = jukeMasterBus || filterNode;
+
+  if (note === 35 || note === 36) {
+    // Punchy 808/909 Kick (full 300ms sweep + click)
+    const dur = 0.30;
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(185, startTime);
+    osc.frequency.exponentialRampToValueAtTime(49, startTime + 0.055);
+    g.gain.setValueAtTime(Math.max(0.0001, 0.56 * vel), startTime);
+    g.gain.exponentialRampToValueAtTime(0.0008, startTime + dur);
+    osc.connect(g); g.connect(dest);
+    osc.start(startTime); osc.stop(startTime + dur + 0.01);
+    trackDemoNode(osc, startTime + dur + 0.01);
+
+    if (noiseBuffer) {
+      const ck = audioCtx.createBufferSource();
+      ck.buffer = noiseBuffer;
+      const bp = audioCtx.createBiquadFilter();
+      bp.type = 'bandpass'; bp.frequency.setValueAtTime(1800, startTime);
+      const cg = audioCtx.createGain();
+      cg.gain.setValueAtTime(Math.max(0.0001, 0.16 * vel), startTime);
+      cg.gain.exponentialRampToValueAtTime(0.0008, startTime + 0.015);
+      ck.connect(bp); bp.connect(cg); cg.connect(dest);
+      ck.start(startTime); ck.stop(startTime + 0.018);
+      trackDemoNode(ck, startTime + 0.018);
+    }
+  } else if (note === 37) {
+    // Rimshot
+    const dur = 0.08;
+    [460, 720].forEach((f, idx) => {
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(f, startTime);
+      g.gain.setValueAtTime(Math.max(0.0001, (idx === 0 ? 0.24 : 0.14) * vel), startTime);
+      g.gain.exponentialRampToValueAtTime(0.0008, startTime + dur);
+      osc.connect(g); connectJukeVoice(g, -0.18, 0.05);
+      osc.start(startTime); osc.stop(startTime + dur + 0.01);
+      trackDemoNode(osc, startTime + dur + 0.01);
+    });
+  } else if (note === 38 || note === 40) {
+    // Studio Snare & Ghost Snare (dual tonal body + bandpass wire noise)
+    const isGhost = vel < 0.6;
+    const dur = isGhost ? 0.11 : 0.20;
+    const bodyDur = isGhost ? 0.06 : 0.11;
+    [185, 320].forEach((f, idx) => {
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(f, startTime);
+      osc.frequency.exponentialRampToValueAtTime(f * 0.72, startTime + bodyDur);
+      g.gain.setValueAtTime(Math.max(0.0001, (idx === 0 ? 0.24 : 0.12) * vel * (isGhost ? 0.65 : 1)), startTime);
+      g.gain.exponentialRampToValueAtTime(0.0008, startTime + bodyDur);
+      osc.connect(g); connectJukeVoice(g, 0.04, 0);
+      osc.start(startTime); osc.stop(startTime + bodyDur + 0.01);
+      trackDemoNode(osc, startTime + bodyDur + 0.01);
+    });
+    if (noiseBuffer) {
+      const nz = audioCtx.createBufferSource();
+      nz.buffer = noiseBuffer;
+      const flt = audioCtx.createBiquadFilter();
+      flt.type = 'bandpass'; flt.frequency.setValueAtTime(2200, startTime); flt.Q.value = 0.85;
+      const ng = audioCtx.createGain();
+      ng.gain.setValueAtTime(Math.max(0.0001, 0.34 * vel * (isGhost ? 0.65 : 1)), startTime);
+      ng.gain.exponentialRampToValueAtTime(0.0008, startTime + dur);
+      nz.connect(flt); flt.connect(ng);
+      connectJukeVoice(ng, 0.04, isGhost ? 0 : 0.08);
+      nz.start(startTime); nz.stop(startTime + dur + 0.01);
+      trackDemoNode(nz, startTime + dur + 0.01);
+    }
+  } else if (note === 41 || note === 43 || note === 45 || note === 47 || note === 48 || note === 50) {
+    // Toms
+    const dur = 0.22;
+    const baseF = note <= 43 ? 115 : note <= 47 ? 150 : 195;
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(baseF * 1.45, startTime);
+    osc.frequency.exponentialRampToValueAtTime(baseF * 0.68, startTime + 0.12);
+    g.gain.setValueAtTime(Math.max(0.0001, 0.36 * vel), startTime);
+    g.gain.exponentialRampToValueAtTime(0.0008, startTime + dur);
+    osc.connect(g); connectJukeVoice(g, 0.14, 0.06);
+    osc.start(startTime); osc.stop(startTime + dur + 0.01);
+    trackDemoNode(osc, startTime + dur + 0.01);
+  } else {
+    // Metallic 808 Closed Hat / Open Hat / Crash
+    const isCrash = note === 49 || note === 57 || note === 55;
+    const isOpen = isCrash || note === 46 || note === 51;
+    const dur = isCrash ? 0.48 : isOpen ? 0.32 : 0.065;
+    const pan = note === 42 ? 0.22 : isOpen ? -0.25 : 0.14;
+    const gLvl = vel * (isCrash ? 0.16 : isOpen ? 0.14 : 0.12);
+    const hp = audioCtx.createBiquadFilter();
+    hp.type = 'highpass';
+    hp.frequency.setValueAtTime(isOpen ? 5400 : 6500, startTime);
+    const hg = audioCtx.createGain();
+    hg.gain.setValueAtTime(Math.max(0.0001, gLvl), startTime);
+    hg.gain.exponentialRampToValueAtTime(0.0008, startTime + dur);
+    hp.connect(hg);
+    connectJukeVoice(hg, pan, isOpen ? 0.10 : 0);
+
+    [320, 517, 845].forEach((rf) => {
+      const m = audioCtx.createOscillator();
+      m.type = 'square';
+      m.frequency.setValueAtTime(rf, startTime);
+      m.connect(hp);
+      m.start(startTime); m.stop(startTime + dur + 0.01);
+      trackDemoNode(m, startTime + dur + 0.01);
+    });
+    if (noiseBuffer) {
+      const nz = audioCtx.createBufferSource();
+      nz.buffer = noiseBuffer;
+      nz.connect(hp);
+      nz.start(startTime); nz.stop(startTime + dur + 0.01);
+      trackDemoNode(nz, startTime + dur + 0.01);
+    }
+  }
+}
+
+function playMidiTonalVoice(chipType, ev, startTime) {
+  const freq = Math.max(24, 440 * Math.pow(2, (ev.note - 69) / 12));
+  const isPad = ev.role === 'pad';
+  const isBass = ev.role === 'bass' || ev.role === 'acid';
+  const isAcid = ev.role === 'acid';
+  const isZap = ev.role === 'zap';
+  const isArp = ev.role === 'arp' || ev.role === 'bellArp' || ev.role === 'arpHigh';
+  const atk = isPad ? 0.055 : isBass ? 0.004 : 0.006;
+  const rel = isPad ? 0.28 : isBass ? 0.05 : 0.12;
+  const holdEnd = startTime + Math.max(ev.durSec, atk + 0.015);
+  const stopAt = holdEnd + rel;
+  const gainPeak = Math.max(0.0001, (ev.vel / 127.0) * (ev.volScale || 0.20) * 1.15);
+
+  const env = audioCtx.createGain();
+  env.gain.setValueAtTime(0.0001, startTime);
+  env.gain.linearRampToValueAtTime(gainPeak, startTime + atk);
+  const susLvl = (ev.role === 'chordStab' || ev.role === 'bellArp') ? Math.max(0.0001, gainPeak * 0.45) : gainPeak * 0.92;
+  env.gain.linearRampToValueAtTime(susLvl, holdEnd);
+  env.gain.exponentialRampToValueAtTime(0.0008, stopAt);
+
+  const flt = audioCtx.createBiquadFilter();
+  flt.type = 'lowpass';
+  if (isAcid) {
+    flt.Q.setValueAtTime(4.5, startTime);
+    flt.frequency.setValueAtTime(2400, startTime);
+    flt.frequency.exponentialRampToValueAtTime(380, holdEnd);
+  } else {
+    flt.Q.setValueAtTime(0.8, startTime);
+    flt.frequency.setValueAtTime(isBass ? 980 : isPad ? 1900 : isArp ? 5200 : 4400, startTime);
+  }
+  flt.connect(env);
+  connectJukeVoice(env, ev.pan || 0, ev.del || 0);
+
+  if (chipType === 'fm') {
+    const car = audioCtx.createOscillator();
+    const mod = audioCtx.createOscillator();
+    const modGain = audioCtx.createGain();
+    const modRatio = isBass ? 1 : isArp ? 3 : 2;
+    const modIdx = isBass ? 2.2 : isPad ? 1.1 : 2.6;
+    car.type = 'sine';
+    mod.type = 'sine';
+    car.frequency.setValueAtTime(freq, startTime);
+    mod.frequency.setValueAtTime(freq * modRatio, startTime);
+    modGain.gain.setValueAtTime(freq * modIdx, startTime);
+    modGain.gain.exponentialRampToValueAtTime(Math.max(1, freq * 0.3), holdEnd);
+    mod.connect(modGain); modGain.connect(car.frequency);
+    car.connect(flt);
+    mod.start(startTime); car.start(startTime);
+    mod.stop(stopAt + 0.01); car.stop(stopAt + 0.01);
+    trackDemoNode(mod, stopAt + 0.01); trackDemoNode(car, stopAt + 0.01);
+
+    if (isBass) {
+      const sub = audioCtx.createOscillator();
+      const sg = audioCtx.createGain();
+      sub.type = 'sine';
+      sub.frequency.setValueAtTime(freq * 0.5, startTime);
+      sg.gain.setValueAtTime(0.35, startTime);
+      sub.connect(sg); sg.connect(flt);
+      sub.start(startTime); sub.stop(stopAt + 0.01);
+      trackDemoNode(sub, stopAt + 0.01);
+    } else if (isPad) {
+      const car2 = audioCtx.createOscillator();
+      car2.type = 'sine';
+      car2.frequency.setValueAtTime(freq * 1.0045, startTime);
+      modGain.connect(car2.frequency);
+      car2.connect(flt);
+      car2.start(startTime); car2.stop(stopAt + 0.01);
+      trackDemoNode(car2, stopAt + 0.01);
+    }
+  } else {
+    const wtype = chipType === 'wsg' ? 'triangle' : chipType === 'pokey' ? 'sawtooth' : 'square';
+    const osc = audioCtx.createOscillator();
+    osc.type = wtype;
+    if (isZap) {
+      osc.frequency.setValueAtTime(freq * 2.2, startTime);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(24, freq * 0.55), holdEnd);
+    } else {
+      osc.frequency.setValueAtTime(freq, startTime);
+    }
+    osc.connect(flt);
+    osc.start(startTime); osc.stop(stopAt + 0.01);
+    trackDemoNode(osc, stopAt + 0.01);
+
+    if (isBass) {
+      const sub = audioCtx.createOscillator();
+      const sg = audioCtx.createGain();
+      sub.type = 'sine';
+      sub.frequency.setValueAtTime(freq, startTime);
+      sg.gain.setValueAtTime(0.45, startTime);
+      sub.connect(sg); sg.connect(flt);
+      sub.start(startTime); sub.stop(stopAt + 0.01);
+      trackDemoNode(sub, stopAt + 0.01);
+    } else if (isPad || ev.role === 'hook' || ev.role === 'chorus') {
+      const osc2 = audioCtx.createOscillator();
+      const dGain = audioCtx.createGain();
+      osc2.type = isPad ? 'sawtooth' : wtype;
+      osc2.frequency.setValueAtTime(freq * (isPad ? 1.0045 : 1.002), startTime);
+      dGain.gain.setValueAtTime(0.55, startTime);
+      osc2.connect(dGain); dGain.connect(flt);
+      osc2.start(startTime); osc2.stop(stopAt + 0.01);
+      trackDemoNode(osc2, stopAt + 0.01);
+    }
+  }
 }
 
 function playTrackNote(chipType, trkIdx, note, vol, inst, fx, dur, startTime, polyScale = 1.0) {
